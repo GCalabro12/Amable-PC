@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.16</title>
+<title>Amable PC v3.17</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1736,7 +1736,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.16';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.17';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4132,8 +4132,8 @@ function softTone(freq, start, dur, vol, dest) {
   o.connect(g).connect(dest);
   o.start(start); o.stop(start + dur + 0.1);
 }
-// Volumen de la musiquita de la pausa de vista (antes sonaba muy bajito: 0,04 y 0,05); 1 = el nuevo volumen
-const RELAX_VOL = 1;
+// Volumen de la musiquita de la pausa de vista (antes sonaba muy bajito: 0,04 y 0,05); 2,5 veces el de la v3.10
+const RELAX_VOL = 2.5;
 function startRelax() {
   const c = audio(); if (!c) return;
   stopRelax();
