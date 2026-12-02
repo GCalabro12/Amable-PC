@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.20</title>
+<title>Amable PC v3.21</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1736,7 +1736,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.20';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.21';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4197,32 +4197,41 @@ function vistaNextIsMove() {
 let vAlertMove = false;
 function vistaAlert() {
   vAlerting = true;
-  db.vista.dueAt = db.vista.nextAt; vRemindN = 0; save(); // la hora en que tocaba: si la pausa se hace tarde, la siguiente sigue contando desde aquí
+  const V0 = db.vista;
+  // ¿la página se ha recargado con este mismo aviso abierto? Entonces se sigue con los recordatorios que quedaban, sin volver a empezar
+  const again = !!V0.dueAt && V0.dueAt === V0.nextAt && !!V0.remindAt;
+  if (!again) { V0.dueAt = V0.nextAt; V0.remindN = 0; V0.remindAt = V0.remind > 0 ? Date.now() + V0.remind * 60000 : 0; } // dueAt: la hora en que tocaba (si la pausa se hace tarde, la siguiente sigue contando desde aquí)
+  save();
   const move = vistaIsMove();
   vAlertMove = move;
   $('vAlertSub').textContent = move ? `Levántate y muévete ${db.vista.moveDur} ${db.vista.moveDur === 1 ? 'minuto' : 'minutos'}` : `Llevas ${db.vista.every} minutos mirando la pantalla`;
   document.querySelector('#vAlert .cele-title').textContent = move ? '🏃 Pausa de movimiento' : 'Pausa de vista';
   $('vStartBreak').lastChild.textContent = move ? 'Comenzar pausa de movimiento' : 'Comenzar pausa de vista';
   $('vAlert').classList.remove('hidden');
-  chime();
   const pre = vAlertPrefix; vAlertPrefix = '';
-  vAlertSpeak = setTimeout(() => speak(pre + (move ? 'Pausa de movimiento.' : 'Pausa de vista.'), null, true), 1000);
-  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-  // si no se hace la pausa, se recuerda cada X minutos (máximo 5). Va ANTES de vistaNotify/sendState: si esas fallan, el recordatorio sigue
-  clearInterval(vReminder);
-  // recordatorio cada «remind» minutos, como mucho 5 veces; después se da la pausa por perdida (vistaMissed)
-  if (db.vista.remind > 0) vReminder = setInterval(() => {
-    if (!vAlerting || vBreakEnd) { clearInterval(vReminder); return; }
-    if (vRemindN >= 5) { vistaMissed(); return; }
-    vRemindN++;
-    chime();
-    clearTimeout(vAlertSpeak);
-    vAlertSpeak = setTimeout(() => speak('Recuerda hacer pausa de vista.', null, true), 1000);
+  if (!again) {
+    try { chime(); } catch (e) {}
+    vAlertSpeak = setTimeout(() => speak(pre + (move ? 'Pausa de movimiento.' : 'Pausa de vista.'), null, true), 1000);
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-    vistaNotify(true);
-  }, db.vista.remind * 60000);
+  }
+  // los recordatorios (cada «remind» minutos, máximo 5) los lleva vistaTick, el mismo reloj de la cuenta atrás: vistaRemindTick
   try { vistaNotify(); } catch (e) {}
   try { sendState(); } catch (e) {}
+}
+// Recordatorio de la pausa no hecha: «Recuerda hacer pausa de vista», cada «remind» minutos, como mucho 5 veces;
+// a la siguiente se da la pausa por perdida (vistaMissed). Va con horas guardadas: si el móvil se recarga o frena los relojes, sigue igual.
+function vistaRemindTick(now) {
+  const V = db.vista;
+  if (!vAlerting || vBreakEnd || !(V.remind > 0) || !V.remindAt || now < V.remindAt) return;
+  if ((V.remindN || 0) >= 5) { vistaMissed(); return; }
+  V.remindN = (V.remindN || 0) + 1;
+  V.remindAt = now + V.remind * 60000;
+  save();
+  try { chime(); } catch (e) {}
+  clearTimeout(vAlertSpeak);
+  vAlertSpeak = setTimeout(() => speak(vAlertMove ? 'Recuerda hacer pausa de movimiento.' : 'Recuerda hacer pausa de vista.', null, true), 1000);
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  try { vistaNotify(true); } catch (e) {}
 }
 // Pausa no hecha tras los 5 recordatorios: se cierra el aviso y la siguiente pausa sigue contando desde la hora en que tocaba (ej.: 5 min de retraso → la siguiente en 15 min)
 function vistaMissed() {
@@ -4230,7 +4239,7 @@ function vistaMissed() {
   vAlerting = false; $('vAlert').classList.add('hidden');
   const V = db.vista;
   V.nextAt = Math.max(Date.now() + 60000, (V.dueAt || Date.now()) + V.every * 60000);
-  V.dueAt = 0; save(); vistaTick(); sendState();
+  V.dueAt = 0; V.remindAt = 0; save(); vistaTick(); sendState();
 }
 // Pausas activas: micropausa (ojos y respiración, mientras miras lejos) y pausa de movimiento (cada hora).
 // En cada tipo, las actividades rotan en orden y cada una tiene 3 variantes.
@@ -4324,6 +4333,7 @@ function vistaTick() {
   const V = db.vista, now = Date.now();
   if (V.active && !vAlerting && !vBreakEnd && now >= V.nextAt && isQuiet() && !focusLong() && !REMOTE) { V.nextAt = now + V.every * 60000; save(); }
   if (V.active && !vAlerting && !vBreakEnd && now >= V.nextAt && !REMOTE) vistaAlert();
+  if (V.active && vAlerting && !REMOTE) vistaRemindTick(now);
   const total = V.every * 60000;
   const left = V.active ? Math.max(0, V.nextAt - now) : total;
   $('vCount').textContent = mmss(left);
@@ -5532,7 +5542,7 @@ async function checkUpdate(force) {
 }
 setTimeout(checkUpdate, 1500);
 if (!SCREEN) setInterval(() => {
-  if (vBreakEnd || (typeof musicPlaying === 'function' && musicPlaying())) return;
+  if (vBreakEnd || vAlerting || (typeof musicPlaying === 'function' && musicPlaying())) return; // con un aviso de pausa abierto no se recarga
   checkUpdate();
 }, 10 * 60000);
 if (SCREEN) setInterval(checkUpdate, 10 * 60000);
