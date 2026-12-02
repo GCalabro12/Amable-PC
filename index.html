@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.18</title>
+<title>Amable PC v3.19</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1736,7 +1736,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.18';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.19';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4160,7 +4160,7 @@ function vistaNotify(pending) {
   if (!('Notification' in window) || Notification.permission !== 'granted' || !document.hidden) return;
   try {
     vistaNotifClose();
-    const n = vNotif = new Notification(pending ? '👁 Tienes pendiente mirar a lo lejos' : '👁 Pausa de vista', { body: `Mira al menos a ${db.vista.dist} metros durante ${db.vista.dur} segundos`, icon: 'icon-192.png', tag: 'vista', renotify: true, requireInteraction: true });
+    const n = vNotif = new Notification(pending ? '👁 Recuerda hacer pausa de vista' : '👁 Pausa de vista', { body: `Mira al menos a ${db.vista.dist} metros durante ${db.vista.dur} segundos`, icon: 'icon-192.png', tag: 'vista', renotify: true, requireInteraction: true });
     n.onclick = () => { window.focus(); n.close(); };
   } catch (e) {}
 }
@@ -4219,7 +4219,7 @@ function vistaAlert() {
     vRemindN++;
     chime();
     clearTimeout(vAlertSpeak);
-    vAlertSpeak = setTimeout(() => speak('Tienes pendiente mirar a lo lejos.', null, true), 1000);
+    vAlertSpeak = setTimeout(() => speak('Recuerda hacer pausa de vista.', null, true), 1000);
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
     vistaNotify(true);
   }, db.vista.remind * 60000);
