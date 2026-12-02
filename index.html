@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.23</title>
+<title>Amable PC v3.24</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1011,7 +1011,7 @@
     </div>
     <div class="row">
       <div><label for="vDist">Mirar a (metros)</label><input type="number" id="vDist" min="1" max="50" inputmode="numeric"></div>
-      <div><label for="vRemind">Si no la haces, recordar una vez a los (minutos; 0 = no recordar)</label><input type="number" id="vRemind" min="0" max="30" inputmode="numeric" placeholder="0"></div>
+      <div><label for="vRemind">Si no la haces, recordar cada (minutos; hasta 5 veces)</label><input type="number" id="vRemind" min="1" max="30" inputmode="numeric" placeholder="3"></div>
     </div>
     <div class="hint">Regla 20-20-20 de la Academia Americana de Oftalmología: cada 20 minutos, 20 segundos mirando a 20 pies (unos 6 metros).</div>
     <label class="check" style="margin-top:14px"><input type="checkbox" id="vMoveOn"> 🤸 Pausa de movimiento</label>
@@ -1741,7 +1741,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.23';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.24';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -2877,7 +2877,7 @@ function bloqueState() {
 function vistaState() {
   const V = db.vista, now = Date.now();
   return { active: V.active, left: V.active ? Math.max(0, V.nextAt - now) : 0, every: V.every, dur: vBreakEnd ? vBreakDur : V.dur, dist: V.dist, move: (!!vBreakEnd && vBreakMove) || (vAlerting && !vBreakEnd && vAlertMove), nextMove: vistaNextIsMove(),
-    alerting: vAlerting, remind: V.remind, breakLeft: vBreakEnd ? Math.max(0, vBreakEnd - now) : 0, act: vBreakEnd ? vBreakAct : '' };
+    alerting: vAlerting, remind: vistaRemMin(), breakLeft: vBreakEnd ? Math.max(0, vBreakEnd - now) : 0, act: vBreakEnd ? vBreakAct : '' };
 }
 function bindCast() {
   const PC_URL = (NATIVE ? 'https://gcalabro12.github.io/Amable-PC/' : location.origin + location.pathname) + '?pantalla';
@@ -3160,8 +3160,9 @@ let scrRemAt = 0, scrRemN = 0;
 function scrRemTick(v) {
   const el = $('sEyeRem'), now = Date.now();
   const on = !!(v && v.active && v.alerting && !(v.breakLeft > 0 && v.breakLeft - (now - v.at) > 0));
-  const every = v && v.remind != null ? Number(v.remind) * 60000 : 3 * 60000;
-  if (!on || !(every > 0)) { scrRemAt = 0; scrRemN = 0; if (el) el.classList.add('hidden'); return; }
+  // 3 minutos si el móvil no manda un valor válido (un 0 antiguo en el ajuste dejaba sin cuenta atrás)
+  const every = (v && Number(v.remind) >= 1 && Number(v.remind) <= 30 ? Number(v.remind) : 3) * 60000;
+  if (!on) { scrRemAt = 0; scrRemN = 0; if (el) el.classList.add('hidden'); return; }
   if (!scrRemAt && scrRemN < 5) scrRemAt = now + every;
   if (scrRemAt && now >= scrRemAt) {
     scrRemN++;
@@ -4224,7 +4225,7 @@ function vistaAlert() {
   const V0 = db.vista;
   // ¿la página se ha recargado con este mismo aviso abierto? Entonces se sigue con los recordatorios que quedaban, sin volver a empezar
   const again = !!V0.dueAt && V0.dueAt === V0.nextAt && !!V0.remindAt;
-  if (!again) { V0.dueAt = V0.nextAt; V0.remindN = 0; V0.remindAt = V0.remind > 0 ? Date.now() + V0.remind * 60000 : 0; } // dueAt: la hora en que tocaba (si la pausa se hace tarde, la siguiente sigue contando desde aquí)
+  if (!again) { V0.dueAt = V0.nextAt; V0.remindN = 0; V0.remindAt = Date.now() + vistaRemMin() * 60000; } // dueAt: la hora en que tocaba (si la pausa se hace tarde, la siguiente sigue contando desde aquí)
   save();
   const move = vistaIsMove();
   vAlertMove = move;
@@ -4242,14 +4243,16 @@ function vistaAlert() {
   try { vistaNotify(); } catch (e) {}
   try { sendState(); } catch (e) {}
 }
+// Minutos entre recordatorios: el ajuste si es válido (1–30); si no (antes se permitía 0 = no recordar), 3
+function vistaRemMin() { const r = Number(db.vista.remind); return r >= 1 && r <= 30 ? r : 3; }
 // Recordatorio de la pausa no hecha: «Recuerda hacer pausa de vista», cada «remind» minutos, como mucho 5 veces;
 // a la siguiente se da la pausa por perdida (vistaMissed). Va con horas guardadas: si el móvil se recarga o frena los relojes, sigue igual.
 function vistaRemindTick(now) {
   const V = db.vista;
-  if (!vAlerting || vBreakEnd || !(V.remind > 0) || !V.remindAt || now < V.remindAt) return;
+  if (!vAlerting || vBreakEnd || !V.remindAt || now < V.remindAt) return;
   if ((V.remindN || 0) >= 5) { vistaMissed(); return; }
   V.remindN = (V.remindN || 0) + 1;
-  V.remindAt = now + V.remind * 60000;
+  V.remindAt = now + vistaRemMin() * 60000;
   save();
   // con el PC conectado, el recordatorio lo dice el PC con su propia cuenta atrás (scrRemTick): aquí no se repite
   if (!pcLinked()) {
@@ -5106,6 +5109,7 @@ function bindVista() {
   const V = db.vista;
   // si la app estuvo cerrada mucho rato, se empieza de nuevo en vez de avisar nada más abrir
   if (V.active && Date.now() - V.nextAt > 10 * 60000) { V.nextAt = Date.now() + V.every * 60000; save(); }
+  if (!(Number(V.remind) >= 1)) { V.remind = 3; save(); } // antes se podía poner 0 («no recordar»): ahora siempre se recuerda (3 min por defecto)
   $('vEvery').value = V.every; $('vDur').value = V.dur; $('vDist').value = V.dist; $('vRemind').value = V.remind;
   const num = (id, key, min, max) => $(id).addEventListener('change', () => {
     const v = Math.round(Number($(id).value));
@@ -5115,7 +5119,7 @@ function bindVista() {
       save(); vistaTick();
     } else $(id).value = V[key];
   });
-  num('vEvery', 'every', 1, 180); num('vDur', 'dur', 5, 600); num('vDist', 'dist', 1, 50); num('vRemind', 'remind', 0, 30);
+  num('vEvery', 'every', 1, 180); num('vDur', 'dur', 5, 600); num('vDist', 'dist', 1, 50); num('vRemind', 'remind', 1, 30);
   // pausa de movimiento
   $('vMoveOn').checked = V.moveOn; $('vMoveEvery').value = V.moveEvery; $('vMoveDur').value = V.moveDur;
   $('vMoveOn').addEventListener('change', () => { V.moveOn = $('vMoveOn').checked; V.lastMove = Date.now(); save(); });
