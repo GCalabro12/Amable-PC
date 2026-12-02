@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.17</title>
+<title>Amable PC v3.18</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1736,7 +1736,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.17';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.18';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4111,7 +4111,7 @@ function runSplash() {
 }
 
 // ---------- Descansos de la vista (regla 20-20-20) ----------
-let vAlertSpeak = null, vAlerting = false, vBreakEnd = 0, vBreakT = null, vReminder = null, vMusicWasPlaying = false;
+let vAlertSpeak = null, vAlerting = false, vBreakEnd = 0, vBreakT = null, vReminder = null, vMusicWasPlaying = false, vRemindN = 0;
 const mmss = ms => { const t = Math.ceil(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 function chime() {
   if (isQuiet()) return;
@@ -4167,7 +4167,7 @@ function vistaNotify(pending) {
 function vistaStart() {
   const V = db.vista;
   unlockSound();
-  V.active = true; V.nextAt = Date.now() + V.every * 60000; save(); setTimeout(sendState, 50);
+  V.active = true; V.nextAt = Date.now() + V.every * 60000; V.dueAt = 0; save(); setTimeout(sendState, 50);
   if ('Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (e) {} }
   vistaTick();
 }
@@ -4197,6 +4197,7 @@ function vistaNextIsMove() {
 let vAlertMove = false;
 function vistaAlert() {
   vAlerting = true;
+  db.vista.dueAt = db.vista.nextAt; vRemindN = 0; save(); // la hora en que tocaba: si la pausa se hace tarde, la siguiente sigue contando desde aquí
   const move = vistaIsMove();
   vAlertMove = move;
   $('vAlertSub').textContent = move ? `Levántate y muévete ${db.vista.moveDur} ${db.vista.moveDur === 1 ? 'minuto' : 'minutos'}` : `Llevas ${db.vista.every} minutos mirando la pantalla`;
@@ -4211,14 +4212,25 @@ function vistaAlert() {
   sendState();
   // si no se hace la pausa, se recuerda UNA vez más a los X minutos (no se repite)
   clearInterval(vReminder);
-  if (db.vista.remind > 0) vReminder = setTimeout(() => {
-    if (!vAlerting || vBreakEnd) return;
+  // recordatorio cada «remind» minutos, como mucho 5 veces; después se da la pausa por perdida (vistaMissed)
+  if (db.vista.remind > 0) vReminder = setInterval(() => {
+    if (!vAlerting || vBreakEnd) { clearInterval(vReminder); return; }
+    if (vRemindN >= 5) { vistaMissed(); return; }
+    vRemindN++;
     chime();
     clearTimeout(vAlertSpeak);
     vAlertSpeak = setTimeout(() => speak('Tienes pendiente mirar a lo lejos.', null, true), 1000);
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
     vistaNotify(true);
   }, db.vista.remind * 60000);
+}
+// Pausa no hecha tras los 5 recordatorios: se cierra el aviso y la siguiente pausa sigue contando desde la hora en que tocaba (ej.: 5 min de retraso → la siguiente en 15 min)
+function vistaMissed() {
+  clearInterval(vReminder); clearTimeout(vAlertSpeak); vistaNotifClose();
+  vAlerting = false; $('vAlert').classList.add('hidden');
+  const V = db.vista;
+  V.nextAt = Math.max(Date.now() + 60000, (V.dueAt || Date.now()) + V.every * 60000);
+  V.dueAt = 0; save(); vistaTick(); sendState();
 }
 // Pausas activas: micropausa (ojos y respiración, mientras miras lejos) y pausa de movimiento (cada hora).
 // En cada tipo, las actividades rotan en orden y cada una tiene 3 variantes.
@@ -4297,14 +4309,14 @@ function vistaBreakEnd(done) {
   if (vMusicWasPlaying) musicPlay();
   vMusicWasPlaying = false;
   const V = db.vista;
-  if (V.active) { V.nextAt = Date.now() + V.every * 60000; save(); }
+  if (V.active) { V.nextAt = Math.max(Date.now() + 60000, (V.dueAt || Date.now()) + V.every * 60000); V.dueAt = 0; save(); } // si la pausa se hizo tarde, la siguiente sigue contando desde la hora que tocaba
   vistaTick();
   sendState();
 }
 function vistaSnooze() {
   clearInterval(vReminder); clearTimeout(vAlertSpeak); vAlerting = false; vistaNotifClose(); vForceMove = false;
   $('vAlert').classList.add('hidden');
-  db.vista.nextAt = Date.now() + 5 * 60000; save();
+  db.vista.nextAt = Date.now() + 5 * 60000; db.vista.dueAt = 0; save();
   vistaTick();
   sendState();
 }
