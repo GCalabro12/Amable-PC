@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.22</title>
+<title>Amable PC v3.23</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1741,7 +1741,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.22';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.23';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -3235,7 +3235,8 @@ function scrData(m) {
   }
   if (m.t === 'state') {
     scrPhoneVer = m.ver || 'antigua';
-    if (scrCodeNow) scrConn('Conexión: ' + scrCodeNow + ' · ' + (m.ver || 'versión antigua ⚠️'));
+    // la versión del móvil y, si es distinta, también la del PC (con la ventana flotante abierta el PC no se actualiza hasta cerrarla)
+    if (scrCodeNow) scrConn('Conexión: ' + scrCodeNow + ' · ' + (m.ver && m.ver !== VERSION ? 'móvil ' + m.ver + ' · PC ' + VERSION + ' ⚠️' : (m.ver || 'versión antigua ⚠️')));
     if (m.ver && m.ver !== VERSION && scrLink && scrLink.open && Date.now() - scrUpdAsked > 60000) {
       scrUpdAsked = Date.now(); scrLink.send({ t: 'cmd', c: 'update' });
       checkUpdate(true);
