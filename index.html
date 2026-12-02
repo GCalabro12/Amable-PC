@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.19</title>
+<title>Amable PC v3.20</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1736,7 +1736,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.19';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.20';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4208,9 +4208,7 @@ function vistaAlert() {
   const pre = vAlertPrefix; vAlertPrefix = '';
   vAlertSpeak = setTimeout(() => speak(pre + (move ? 'Pausa de movimiento.' : 'Pausa de vista.'), null, true), 1000);
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-  vistaNotify();
-  sendState();
-  // si no se hace la pausa, se recuerda UNA vez más a los X minutos (no se repite)
+  // si no se hace la pausa, se recuerda cada X minutos (máximo 5). Va ANTES de vistaNotify/sendState: si esas fallan, el recordatorio sigue
   clearInterval(vReminder);
   // recordatorio cada «remind» minutos, como mucho 5 veces; después se da la pausa por perdida (vistaMissed)
   if (db.vista.remind > 0) vReminder = setInterval(() => {
@@ -4223,6 +4221,8 @@ function vistaAlert() {
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
     vistaNotify(true);
   }, db.vista.remind * 60000);
+  try { vistaNotify(); } catch (e) {}
+  try { sendState(); } catch (e) {}
 }
 // Pausa no hecha tras los 5 recordatorios: se cierra el aviso y la siguiente pausa sigue contando desde la hora en que tocaba (ej.: 5 min de retraso → la siguiente en 15 min)
 function vistaMissed() {
