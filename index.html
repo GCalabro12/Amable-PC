@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.21</title>
+<title>Amable PC v3.22</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -217,6 +217,10 @@
   .scr-eye svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 16px rgba(56,189,248,0.35)); }
   .scr-eye-time { font-size: clamp(18px, min(4.6vw, 6.5vh), 54px); font-weight: 800; font-variant-numeric: tabular-nums; }
   .scr-eye-lbl { font-size: clamp(9px, 1.4vmin, 14px); color: #bae6fd; margin-top: 2px; }
+  /* cuenta atrás hasta el próximo «Recuerda hacer la pausa de vista» (pequeña, encima del «¡Ya!») */
+  .scr-eye-rem { font-size: clamp(9px, 1.4vmin, 14px); color: #facc15; font-weight: 700; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+  .scr-eye-rem.hidden { display: none; }
+  .pip .scr-eye .scr-eye-rem { position: absolute; left: 0; right: 0; top: 24%; margin: 0; text-align: center; }
   .scr-eye.alert #sEyeLid { stroke: #facc15; }
   .scr-eye.alert svg { animation: eyePulse 1.2s infinite; }
   .scr-eye.alert .eye-center { animation: eyeFade 1.2s infinite; }
@@ -1700,6 +1704,7 @@
       </svg>
       <div class="scr-eye-batt hidden" id="sEyeBatt"><span class="batt-v"><span id="sEyeBattFill"></span></span><b id="sEyeBattPct">--</b></div>
       <div class="eye-center">
+        <div class="scr-eye-rem hidden" id="sEyeRem"></div>
         <div class="scr-eye-time" id="sEyeTime">20:00</div>
         <div class="scr-eye-lbl" id="sEyeLbl">pausa de vista</div>
       </div>
@@ -1736,7 +1741,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.21';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.22';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -2872,7 +2877,7 @@ function bloqueState() {
 function vistaState() {
   const V = db.vista, now = Date.now();
   return { active: V.active, left: V.active ? Math.max(0, V.nextAt - now) : 0, every: V.every, dur: vBreakEnd ? vBreakDur : V.dur, dist: V.dist, move: (!!vBreakEnd && vBreakMove) || (vAlerting && !vBreakEnd && vAlertMove), nextMove: vistaNextIsMove(),
-    alerting: vAlerting, breakLeft: vBreakEnd ? Math.max(0, vBreakEnd - now) : 0, act: vBreakEnd ? vBreakAct : '' };
+    alerting: vAlerting, remind: V.remind, breakLeft: vBreakEnd ? Math.max(0, vBreakEnd - now) : 0, act: vBreakEnd ? vBreakAct : '' };
 }
 function bindCast() {
   const PC_URL = (NATIVE ? 'https://gcalabro12.github.io/Amable-PC/' : location.origin + location.pathname) + '?pantalla';
@@ -3117,6 +3122,7 @@ function scrEyeTick() {
   scrSaludTick();
   if (Date.now() - scrPausiAt > 5 * 60000) scrPausiNext(false); // Pausi cambia de consejo cada 5 minutos
   const v = scrVista;
+  scrRemTick(v);
   $('sEye').classList.toggle('hidden', !v || !v.active);
   // con el ojo a la vista, la batería va a su lado; si no, en la fila de datos
   // el panel puede estar en la ventana flotante: se busca en las dos
@@ -3147,6 +3153,23 @@ function scrEyeTick() {
   $('sEyeRing').style.strokeDashoffset = C * (1 - Math.min(1, frac));
   const ringE = $('sEyeRingE'); // el mismo avance, siguiendo el contorno del ojo (ventana flotante)
   if (ringE) { ringE.style.strokeDasharray = '100'; ringE.style.strokeDashoffset = String(100 * (1 - Math.min(1, frac))); }
+}
+// Con el aviso de pausa abierto, el PC lleva su propia cuenta atrás (cada «remind» minutos, 3 por defecto) y al llegar a 0
+// dice él mismo «Recuerda hacer la pausa de vista», como mucho 5 veces. El número sale pequeño encima del «¡Ya!».
+let scrRemAt = 0, scrRemN = 0;
+function scrRemTick(v) {
+  const el = $('sEyeRem'), now = Date.now();
+  const on = !!(v && v.active && v.alerting && !(v.breakLeft > 0 && v.breakLeft - (now - v.at) > 0));
+  const every = v && v.remind != null ? Number(v.remind) * 60000 : 3 * 60000;
+  if (!on || !(every > 0)) { scrRemAt = 0; scrRemN = 0; if (el) el.classList.add('hidden'); return; }
+  if (!scrRemAt && scrRemN < 5) scrRemAt = now + every;
+  if (scrRemAt && now >= scrRemAt) {
+    scrRemN++;
+    scrRemAt = scrRemN < 5 ? now + every : 0;
+    quietBypass = true; try { chime(); } catch (e) {} finally { quietBypass = false; }
+    setTimeout(() => scrSay(v.move ? 'Recuerda hacer la pausa de movimiento.' : 'Recuerda hacer la pausa de vista.', true), 900);
+  }
+  if (el) { el.textContent = scrRemAt ? mmss(scrRemAt - now) : ''; el.classList.toggle('hidden', !scrRemAt); }
 }
 const BATT_LOW = 20;
 let scrBattWarned = false, phoneBattWarned = false;
@@ -4227,9 +4250,12 @@ function vistaRemindTick(now) {
   V.remindN = (V.remindN || 0) + 1;
   V.remindAt = now + V.remind * 60000;
   save();
-  try { chime(); } catch (e) {}
-  clearTimeout(vAlertSpeak);
-  vAlertSpeak = setTimeout(() => speak(vAlertMove ? 'Recuerda hacer pausa de movimiento.' : 'Recuerda hacer pausa de vista.', null, true), 1000);
+  // con el PC conectado, el recordatorio lo dice el PC con su propia cuenta atrás (scrRemTick): aquí no se repite
+  if (!pcLinked()) {
+    try { chime(); } catch (e) {}
+    clearTimeout(vAlertSpeak);
+    vAlertSpeak = setTimeout(() => speak(vAlertMove ? 'Recuerda hacer la pausa de movimiento.' : 'Recuerda hacer la pausa de vista.', null, true), 1000);
+  }
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   try { vistaNotify(true); } catch (e) {}
 }
