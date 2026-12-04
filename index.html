@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.24</title>
+<title>Amable PC v3.25</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1741,7 +1741,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.24';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.25';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -2095,7 +2095,7 @@ function nativeStatus() {
 }
 // Aviso de app Android nueva (como en Amable Fit): al abrir la app, si la instalada es más vieja que la última publicada, ofrece descargarla.
 // Súbelo cada vez que se publique un APK con cambios nativos (junto con el archivo VERSION del repo del APK).
-const APK_ULTIMA = '2.71';
+const APK_ULTIMA = '2.72';
 const verMenor = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const p = x[i] || 0, q = y[i] || 0; if (p !== q) return p < q; } return false; };
 function apkAviso() {
   let v = '';
@@ -2300,7 +2300,6 @@ function reactToSteps(before, after, silent) {
   if (isQuiet() || stepsMuted) return;
   const A = db.alerts, goal = db.settings.goal;
   const goalHit = before < goal && after >= goal;
-  if (goalHit && navigator.vibrate && !silent) navigator.vibrate([150, 80, 150]);
   if (A.blockOn && Math.floor(after / A.block) > Math.floor(before / A.block)) {
     const k = Math.floor(after / A.block), day = dayKey();
     if (!A.blockSaid || A.blockSaid.k !== day) A.blockSaid = { k: day, n: 0 };
@@ -4237,7 +4236,6 @@ function vistaAlert() {
   if (!again) {
     try { chime(); } catch (e) {}
     vAlertSpeak = setTimeout(() => speak(pre + (move ? 'Pausa de movimiento.' : 'Pausa de vista.'), null, true), 1000);
-    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   }
   // los recordatorios (cada «remind» minutos, máximo 5) los lleva vistaTick, el mismo reloj de la cuenta atrás: vistaRemindTick
   try { vistaNotify(); } catch (e) {}
@@ -4260,7 +4258,6 @@ function vistaRemindTick(now) {
     clearTimeout(vAlertSpeak);
     vAlertSpeak = setTimeout(() => speak(vAlertMove ? 'Recuerda hacer la pausa de movimiento.' : 'Recuerda hacer la pausa de vista.', null, true), 1000);
   }
-  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   try { vistaNotify(true); } catch (e) {}
 }
 // Pausa no hecha tras los 5 recordatorios: se cierra el aviso y la siguiente pausa sigue contando desde la hora en que tocaba (ej.: 5 min de retraso → la siguiente en 15 min)
@@ -4423,7 +4420,6 @@ function saludAlert(kind) {
   $('hAlert').classList.remove('hidden');
   chime();
   setTimeout(() => speak(agua ? 'Es hora de beber medio vaso de agua.' : 'Es hora de moverte. ' + tip), 1000);
-  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
     try { new Notification(agua ? '💧 Hora de beber agua' : '🤸 Hora de moverte', { body: tip, icon: 'icon-192.png', tag: 'salud-' + kind }); } catch (e) {}
   }
@@ -5675,7 +5671,6 @@ function homeOrderInit() {
     if (before ? drag.nextElementSibling !== before : box.querySelector('.home-btn:last-of-type') !== drag) {
       if (before) box.insertBefore(drag, before); else box.insertBefore(drag, [...box.children].filter(c => !c.classList.contains('home-btn'))[0] || null);
       moved = true;
-      if (navigator.vibrate) navigator.vibrate(10);
     }
   });
   const end = () => {
