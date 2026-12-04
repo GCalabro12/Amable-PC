@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.26</title>
+<title>Amable PC v3.27</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -873,6 +873,12 @@
   .run-ico { display: none; }
   .eye-box.move .eye-lid, .scr-eye.move #sEyeLid { display: none; }
   .eye-box.move .run-ico, .scr-eye.move .run-ico { display: inline; }
+  /* pausa de movimiento: sin el ojo (en la ventana flotante solo queda la cuenta atrás) y el muñequito verde parpadeando, para no confundirla con la de vista */
+  .scr-eye.move .eye-oval { display: none; }
+  .eye-box.move .run-ico, .scr-eye.move .run-ico { animation: runBlink 1.2s ease-in-out infinite; }
+  @keyframes runBlink { 50% { opacity: 0.2; } }
+  /* ventana flotante: el muñequito, más grande, a la izquierda de la cuenta atrás (arriba se pisaba con el número pequeño) */
+  .pip .scr-eye.move .run-ico { transform: translate(66px, 104px) scale(1.6); }
   .scr-sndhint { order: -1; flex: 0 0 auto; background: #92400E; color: #FEF3C7; border: 2px solid #FACC15; border-radius: 12px; font-weight: 800; text-align: center; padding: 8px 10px; font-size: clamp(14px, 1.6vw, 20px); line-height: 1.25; }
   /* deslizar hacia abajo para actualizar */
   html { overscroll-behavior-y: contain; }
@@ -1742,7 +1748,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.26';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.27';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
