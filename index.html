@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.25</title>
+<title>Amable PC v3.26</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1389,7 +1389,8 @@
 
 <!-- Aviso: toca pausa de vista -->
 <div class="cele hidden" id="vAlert">
-  <div class="cele-box" style="border-color:#38bdf8">
+  <div class="cele-box" style="border-color:#38bdf8;position:relative;padding-top:3.4rem">
+    <button class="f-back" id="vAlertHome" style="background:#0284C7">← Inicio</button>
     <div class="cele-art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" aria-hidden="true"><ellipse cx="100" cy="204" rx="50" ry="7" fill="#1E293B" opacity=".9"/><path d="M100 50 L100 34" stroke="#4ADE80" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="27" r="16" fill="#FACC15" opacity=".18"/><circle cx="100" cy="27" r="9" fill="#FACC15"/><g fill="none" stroke="#4ADE80" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M42 104 L26 122"/><path d="M158 104 L174 122"/><path d="M82 146 L80 182"/><path d="M118 146 L120 182"/></g><circle cx="26" cy="122" r="7" fill="#4ADE80"/><circle cx="174" cy="122" r="7" fill="#4ADE80"/><rect x="62" y="180" width="30" height="16" rx="8" fill="#F8FAFC"/><rect x="108" y="180" width="30" height="16" rx="8" fill="#F8FAFC"/><rect x="62" y="190" width="30" height="6" rx="3" fill="#4ADE80"/><rect x="108" y="190" width="30" height="6" rx="3" fill="#4ADE80"/><rect x="38" y="50" width="124" height="98" rx="30" fill="#38BDF8"/><rect x="50" y="62" width="100" height="74" rx="20" fill="#0F172A"/><path d="M76 96 Q84 88 92 96" fill="none" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round"/><path d="M108 96 Q116 88 124 96" fill="none" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round"/><path d="M90 113 Q100 122 110 113" fill="none" stroke="#F8FAFC" stroke-width="4.5" stroke-linecap="round"/><circle cx="68" cy="116" r="6" fill="#FB7185" opacity=".7"/><circle cx="132" cy="116" r="6" fill="#FB7185" opacity=".7"/></svg></div>
     <div class="cele-title sky">Pausa de vista</div>
     <div class="cele-sub" id="vAlertSub">Llevas 20 minutos mirando la pantalla</div>
@@ -1741,7 +1742,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.25';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.26';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4241,6 +4242,14 @@ function vistaAlert() {
   try { vistaNotify(); } catch (e) {}
   try { sendState(); } catch (e) {}
 }
+// «← Inicio» en el aviso de pausa: ni empezar ni posponer. Se cierra el aviso y se va al Inicio;
+// la pausa sigue pendiente: los recordatorios siguen y en cada uno vuelve a salir el aviso.
+function vistaAlertHome() {
+  $('vAlert').classList.add('hidden');
+  fromHome = false;
+  history.replaceState(null, '', location.pathname + location.search);
+  showView();
+}
 // Minutos entre recordatorios: el ajuste si es válido (1–30); si no (antes se permitía 0 = no recordar), 3
 function vistaRemMin() { const r = Number(db.vista.remind); return r >= 1 && r <= 30 ? r : 3; }
 // Recordatorio de la pausa no hecha: «Recuerda hacer pausa de vista», cada «remind» minutos, como mucho 5 veces;
@@ -4252,6 +4261,7 @@ function vistaRemindTick(now) {
   V.remindN = (V.remindN || 0) + 1;
   V.remindAt = now + vistaRemMin() * 60000;
   save();
+  $('vAlert').classList.remove('hidden'); // si se había ido al Inicio, el aviso vuelve a salir
   // con el PC conectado, el recordatorio lo dice el PC con su propia cuenta atrás (scrRemTick): aquí no se repite
   if (!pcLinked()) {
     try { chime(); } catch (e) {}
@@ -5138,6 +5148,7 @@ function bindVista() {
   $('vTest').addEventListener('click', vistaBreak);
   $('vStartBreak').addEventListener('click', vistaBreak);
   $('vSnooze').addEventListener('click', vistaSnooze);
+  $('vAlertHome').addEventListener('click', vistaAlertHome);
   $('vEnd').addEventListener('click', () => vistaBreakEnd(false));
   setInterval(vistaTick, 1000);
   vistaTick();
