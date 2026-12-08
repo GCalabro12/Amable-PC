@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.30</title>
+<title>Amable PC v3.31</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -528,7 +528,7 @@
   .topbar .menu-btn { grid-column: 3; justify-self: end; }
   body.has-badge { padding-top: 0; } /* el logotipo y el nombre suben a la altura de las 3 rayitas */
   .menu-btn { justify-self: end; pointer-events: auto; width: 40px; height: 40px; padding: 0; margin: 0; border-radius: 12px; background: transparent; border: 0; color: #E2E8F0; display: grid; place-items: center; }
-  .menu-btn svg { width: 22px; height: 22px; }
+  .menu-btn svg { width: 29px; height: 29px; }  /* 30 % más grandes (antes 22 px) */
   .menu-panel { position: fixed; top: 52px; right: 10px; z-index: 60; width: min(280px, calc(100vw - 20px)); background: #1E293B; border: 1px solid #475569; border-radius: 16px; padding: 6px; box-shadow: 0 14px 34px rgba(2,6,23,0.6); }
   .menu-panel button, .menu-panel a { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; margin: 0; padding: 12px 12px; border-radius: 10px; background: transparent; color: #F8FAFC; font-size: 15px; font-weight: 600; text-align: left; text-decoration: none; border: 0; }
   .menu-panel button:hover, .menu-panel a:hover { background: #334155; }
@@ -948,7 +948,7 @@
 <body>
 <div class="topbar" id="topbar">
   <div class="gp-slot"><span id="grow-panel-boton"></span></div>
-  <button class="menu-btn" id="menuBtn" aria-label="Menú" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button class="menu-btn" id="menuBtn" aria-label="Menú" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6.2h16M4 12h16M4 17.8h16"/></svg></button>
 </div>
 <div class="ver-badge hidden" id="verBadge"></div>
 <!-- Barra fija de las pantallas (no en el Inicio): volver atrás, logotipo y nombre de la pantalla -->
@@ -1746,7 +1746,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.30';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.31';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
