@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.27</title>
+<title>Amable PC v3.28</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -930,6 +930,18 @@
   .a-note { color: #94A3B8; font-size: 12px; line-height: 1.4; margin-top: 10px; text-align: center; }
   .home-hello { font-size: 24px; line-height: 30px; font-weight: 800; color: #4ADE80; margin: 8px 0 0; text-align: center; min-height: 1.2em; }
   .help-logout { display: block; width: auto; margin: 10px auto 0; background: transparent; color: #94A3B8; font-size: 12px; text-decoration: underline; padding: 4px 8px; }
+  /* Barra fija arriba en las pantallas (no en el Inicio): cuadrado azul oscuro con «<» (volver), logotipo y nombre de la pantalla */
+  .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 45; background: #0f172a; border-bottom: 1px solid #1e293b; box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
+  .navbar-in { max-width: 480px; margin: 0 auto; height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 12px; box-sizing: border-box; }
+  .nav-back { width: 40px; height: 40px; min-width: 40px; padding: 0; margin: 0; border: 0; border-radius: 10px; background: #1e3a8a; color: #fff; display: grid; place-items: center; flex: none; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+  .nav-back:hover { filter: brightness(1.2); }
+  .nav-back svg { width: 22px; height: 22px; }
+  .nav-logo { width: 30px; height: 30px; border-radius: 8px; flex: none; }
+  .nav-title { font-size: 18px; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.has-nav .topbar, body.has-nav .ver-badge { display: none; }
+  body.has-nav { padding-top: 72px; }
+  body.screen .navbar { display: none; }
+  html.claro .nav-back { filter: invert(1) hue-rotate(180deg); } /* en modo claro sigue azul oscuro */
 </style>
 </head>
 <body>
@@ -938,6 +950,14 @@
   <button class="menu-btn" id="menuBtn" aria-label="Menú" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div>
 <div class="ver-badge hidden" id="verBadge"></div>
+<!-- Barra fija de las pantallas (no en el Inicio): volver atrás, logotipo y nombre de la pantalla -->
+<div class="navbar hidden" id="navbar">
+  <div class="navbar-in">
+    <button class="nav-back" id="navBack" type="button" aria-label="Volver a la página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <img class="nav-logo" src="icon-192.png" alt="Amable PC">
+    <span class="nav-title" id="navTitle"></span>
+  </div>
+</div>
 <!-- Bienvenida: logo a pantalla completa que luego sube al inicio -->
 <div class="splash hidden" id="splash">
   <div class="splash-bg"></div>
@@ -982,11 +1002,6 @@
 
 <!-- Descansos de la vista -->
 <div class="wrap view hidden" id="vista">
-  <header>
-    <button class="back" data-back>← Inicio</button>
-    <h1 class="sky">👁 Pausa de la vista</h1>
-    <span></span>
-  </header>
   <button class="how-btn" data-how="vista">ℹ️ Cómo funciona</button>
   <div class="card" style="text-align:center">
     <!-- Ojo: el anillo de la cuenta atrás es el iris -->
@@ -1037,11 +1052,6 @@
 
 <!-- Agua y movimiento: avisos programables -->
 <div class="wrap view hidden" id="agua">
-  <header>
-    <button class="back" data-back>← Inicio</button>
-    <h1 class="teal">💧 Agua y movimiento</h1>
-    <span></span>
-  </header>
   <div class="card">
     <h2 class="teal">💧 Agua</h2>
     <div class="h-count">
@@ -1081,11 +1091,6 @@
 
 <!-- Ver Amable PC en el ordenador -->
 <div class="wrap view hidden" id="pc">
-  <header>
-    <button class="back" data-back>← Inicio</button>
-    <h1 class="sky">🖥️ En tu ordenador</h1>
-    <span></span>
-  </header>
   <button class="how-btn" data-how="pc">ℹ️ Cómo funciona</button>
   <div class="card">
     <div class="pc-steps">
@@ -1108,11 +1113,6 @@
 
 <!-- Bloques de tiempo: de 5:30 a 22:00 en bloques de hora y media -->
 <div class="wrap view hidden" id="bloques">
-  <header>
-    <button class="back" data-back>← Inicio</button>
-    <h1 class="sun">⏱ Bloques</h1>
-    <span></span>
-  </header>
   <div class="card b-strip-card">
     <div class="b-strip" id="bStrip"></div>
   </div>
@@ -1167,8 +1167,6 @@
 
 <div class="wrap view hidden" id="app">
   <header>
-    <button class="back" data-back>← Inicio</button>
-    <h1>👣 Pasos en tu jornada</h1>
     <button class="install hidden" id="installBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>Instalar</button>
     <span class="date" id="dateTxt"></span>
   </header>
@@ -1748,7 +1746,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.27';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.28';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -3679,9 +3677,20 @@ iconWatch(document);
 // Bloques de tiempo y Agua y movimiento se han pasado a Equilibra (20/10/2026): sus direcciones llevan al inicio
 const VIEWS = { '': 'home', vista: 'vista', bloques: 'home', pasos: 'app', pc: 'pc', agua: 'home' };
 let fromHome = false;
+// Nombre de cada pantalla en la barra fija (solo el texto, sin icono)
+function navbarSet(id) {
+  const on = id && id !== 'home';
+  $('navbar').classList.toggle('hidden', !on);
+  document.body.classList.toggle('has-nav', !!on);
+  if (!on) return;
+  const names = { vista: 'Pausa de vista', pc: 'En tu ordenador', bloques: 'Bloques', agua: 'Agua y movimiento',
+    app: desk().has === true ? 'Pasos en mesa' : 'Pasos en tu jornada' };
+  $('navTitle').textContent = names[id] || '';
+}
 function showView() {
   const id = VIEWS[location.hash.replace('#', '')] || 'home';
   ['home', 'vista', 'bloques', 'app', 'pc', 'agua'].forEach(v => $(v).classList.toggle('hidden', v !== id));
+  navbarSet(id);
   if (id === 'agua') renderSalud();
   if (id === 'home') { fromHome = false; renderHome(); $('pausiTip').textContent = pausiNewTip(); }
   if (id === 'app') { render(); deskRender(); }
@@ -4090,6 +4099,7 @@ function homeStepsRender() {
   if (!$('homeSteps')) return;
   const D = desk();
   const h3 = document.querySelector('.home-btn.pasos h3'); if (h3) h3.textContent = D.has === true ? 'Pasos en mesa elevadora' : 'Pasos en tu jornada';
+  if (!$('app').classList.contains('hidden')) navbarSet('app'); // si cambia la respuesta de la mesa elevadora
   $('homeSteps').textContent = fmt(today().steps) + ' pasos hoy' + (D.has === true ? (D.mode === 'stand' ? ' - de pie' : ' - sentado') : '') + restStatus();
 }
 function renderHome() {
@@ -5538,6 +5548,7 @@ function initShell() {
   }));
   homeOrderInit();
   document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', goBack));
+  $('navBack').addEventListener('click', goBack);
   addEventListener('hashchange', showView);
   swipeInit();
   pullInit();
