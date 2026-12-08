@@ -1321,10 +1321,6 @@
     <summary>🎯 Meta de pasos diarios</summary>
     <label for="goal">Meta diaria de pasos</label>
     <input type="number" id="goal" min="500" max="100000" step="500" inputmode="numeric">
-    <div class="row mt">
-      <div><button class="btn-outline" id="addBtn">+100 pasos</button></div>
-      <div><button class="btn-outline" id="resetBtn">Reiniciar hoy</button></div>
-    </div>
     </details>
   </div>
 
@@ -1797,7 +1793,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.36';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.37';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -2618,13 +2614,6 @@ function bindSettings() {
   $('autoStart').checked = s.autoStart;
   $('autoStart').addEventListener('change', () => { s.autoStart = $('autoStart').checked; save(); });
   $('sens').addEventListener('input', () => { s.sens = Number($('sens').value); $('sensVal').textContent = s.sens; save(); });
-  $('addBtn').addEventListener('click', () => { unlockSound(); if (NATIVE) { AndroidPasos.addSteps(100); nativePoll(); } else addSteps(100, 0); });
-  $('resetBtn').addEventListener('click', () => {
-    appConfirm('Poner a cero', '¿Poner a cero los pasos de hoy?', 'Poner a cero', () => {
-      if (NATIVE) { AndroidPasos.resetToday(); nativePoll(); return; }
-      db.days[dayKey()] = { steps: 0, activeMs: 0 }; save(); render();
-    });
-  });
 }
 
 function bindAlerts() {
