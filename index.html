@@ -635,8 +635,8 @@
   .home-btn.bloques, .home-btn.agua, #home .tip { display: none !important; }
   /* Sentado / de pie: dos iconos; el activo en verde y el otro en rojo (móvil, pantalla del PC y ventana flotante) */
   .desk-toggle { display: flex; gap: 10px; justify-content: center; margin: 6px 0 10px; }
-  .desk-btn { width: auto; flex: 1; max-width: 150px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px; border-radius: 14px; background: rgba(239,68,68,0.12); border: 2px solid #EF4444; color: #FCA5A5; font-size: 13px; font-weight: 700; }
-  .desk-btn:hover { background: rgba(239,68,68,0.24); }
+  .desk-btn { width: auto; flex: 1; max-width: 150px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px; border-radius: 14px; background: rgba(185,28,28,0.16); border: 2px solid #B91C1C; color: #FCA5A5; font-size: 13px; font-weight: 700; }
+  .desk-btn:hover { background: rgba(185,28,28,0.28); }
   .desk-btn.on { background: rgba(34,197,94,0.16); border-color: #22C55E; color: #86EFAC; }
   .desk-btn.on:hover { background: rgba(34,197,94,0.28); }
   .desk-btn svg { width: 64px; height: 48px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -949,11 +949,22 @@
   html[data-sec="bloques"] { --sec: #B45309; --sec-dk: #92400E; }
   html[data-sec="agua"] { --sec: #0F766E; --sec-dk: #115E59; }
   html[data-sec="focus"] { --sec: #B91C1C; --sec-dk: #991B1B; }
-  html[data-sec="correo"] { --sec: #6D28D9; --sec-dk: #5B21B6; }
+  html[data-sec="correo"] { --sec: #8B5CF6; --sec-dk: #6D28D9; }
   html[data-sec], html[data-sec] body { background: var(--sec); } /* el color llega también por arriba y por abajo */
   html[data-sec] .navbar { background: var(--sec-dk); border-bottom: 3px solid rgba(255,255,255,0.18); }
   html[data-sec] .cele { background: var(--sec); }
   html[data-sec] .cele-box { border-color: rgba(255,255,255,0.35) !important; }
+  /* Modo claro: el filtro invierte y gira el tono, así que estos son los colores previos (salen como los de arriba) */
+  html.claro[data-sec="vista"], html.claro[data-sec="pc"] { --sec: #53B9F1; --sec-dk: #71C3EF; }
+  html.claro[data-sec="pasos"] { --sec: #4BB673; --sec-dk: #74C392; }
+  html.claro[data-sec="bloques"] { --sec: #EE8D43; --sec-dk: #F5A371; }
+  html.claro[data-sec="agua"] { --sec: #4FB6AE; --sec-dk: #76C3BE; }
+  html.claro[data-sec="focus"] { --sec: #FF9F8C; --sec-dk: #FFA693; }
+  html.claro[data-sec="correo"] { --sec: #A879FF; --sec-dk: #B78BFF; }
+  html.claro .nav-title { color: #040608; }
+  html.claro button.stop { background: #FF9F8C; }
+  html.claro button.stop:hover { background: #FFA693; }
+  html.claro .desk-btn { border-color: #FF9F8C; background: rgba(255,159,140,0.16); }
 </style>
 </head>
 <body>
@@ -1757,7 +1768,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.32';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.33';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -3692,7 +3703,7 @@ let fromHome = false;
 function secSet(id) { if (id) document.documentElement.dataset.sec = id; else delete document.documentElement.dataset.sec; }
 function navbarSet(id) {
   const on = id && id !== 'home';
-  secSet(on ? id : null);
+  secSet(on ? (id === 'app' ? 'pasos' : id) : null);
   $('navbar').classList.toggle('hidden', !on);
   document.body.classList.toggle('has-nav', !!on);
   if (!on) return;
