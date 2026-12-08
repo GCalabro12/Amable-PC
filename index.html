@@ -1289,16 +1289,22 @@
   <div class="card">
     <details>
     <summary>🚶 Avisos de caminar</summary>
-    <label class="check"><input type="checkbox" id="aRestOn"> 🪑 Descansar al acabar cada bloque de pasos</label>
-    <label for="aRestMin">Descanso (minutos)</label>
+    <div class="vsec">
+      <h3>🪑 Descansar al acabar cada bloque</h3>
+      <button class="btn-outline mt" id="aRestOn"></button>
+      <label for="aRestMin">Descanso (minutos)</label>
     <input type="number" id="aRestMin" min="5" max="240" step="5" inputmode="numeric">
     <div class="hint">Al completar cada bloque (con 2.000 pasos por bloque: 2.000, 4.000, 6.000 y 8.000) te digo que te sientes y descanses ese tiempo. Cuando pasa, te aviso de caminar el siguiente bloque. Así hasta tu meta del día. El tamaño del bloque se cambia en «Voz y celebración de bloques». Si en «Avisos de sentado y de pie» eliges avisar por pasos, ese aviso sustituye a este.</div>
-    <label class="check" style="margin-top:18px"><input type="checkbox" id="aStillOn"> 🚶 Avisarme si dejo de caminar</label>
+    </div>
+    <div class="vsec">
+      <h3>🚶 Avisarme si dejo de caminar</h3>
+      <button class="btn-outline mt" id="aStillOn"></button>
     <label for="aStillSec">Segundos parado antes de avisar</label>
     <input type="number" id="aStillSec" min="20" max="600" step="10" inputmode="numeric">
     <label for="aStandNag">De pie y sin avanzar: repetir cada (minutos, 0 = no)</label>
     <input type="number" id="aStandNag" min="0" max="30" inputmode="numeric">
     <div class="hint">Si llevas un rato caminando y te paras ese tiempo (60 segundos = 1 minuto), una voz dice «Recuerda seguir caminando». Si estás de pie con el aviso por pasos y no caminas, te lo repito cada el tiempo de arriba hasta que camines. Mientras habla, la música se pausa y después vuelve. No avisa durante tus descansos, en silencio ni en modo concentración.</div>
+    </div>
     </details>
   </div>
 
@@ -1315,6 +1321,10 @@
     <summary>🎯 Meta de pasos diarios</summary>
     <label for="goal">Meta diaria de pasos</label>
     <input type="number" id="goal" min="500" max="100000" step="500" inputmode="numeric">
+    <div class="row mt">
+      <div><button class="btn-outline" id="addBtn">+100 pasos</button></div>
+      <div><button class="btn-outline" id="resetBtn">Reiniciar hoy</button></div>
+    </div>
     </details>
   </div>
 
@@ -1339,10 +1349,6 @@
       <input type="range" id="sens" min="1" max="10" step="1">
       <div class="hint">Si cuenta de menos, súbela. Si cuenta pasos estando quieto, bájala. La línea amarilla es el umbral: cada pico que la cruza es un paso.</div>
       <canvas id="signal" width="440" height="80"></canvas>
-      </div>
-      <div class="row mt">
-        <div><button class="btn-outline" id="addBtn">+100 pasos</button></div>
-        <div><button class="btn-outline" id="resetBtn">Reiniciar hoy</button></div>
       </div>
     </details>
   </div>
@@ -1791,7 +1797,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.35';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.36';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -1977,6 +1983,12 @@ function regInit() {
   addEventListener('growpanel-listo', () => { try { const R = regGet(); if (R.no401) { R.no401 = ''; regSet(R); } } catch (e) {} regTick('forzar'); }); // Grow Panel puede cargar después de la app
 }
 // --- vista móvil: lo que se edita en el PC se manda al móvil por secciones ---
+// Botones de activar/desactivar de los avisos de caminar
+function alertsSyncToggles() {
+  const A = db.alerts;
+  if ($('aRestOn')) $('aRestOn').textContent = A.restOn ? '✅ Activado · pulsa para desactivar' : '⛔ Desactivado · pulsa para activar';
+  if ($('aStillOn')) $('aStillOn').textContent = A.stillOn ? '✅ Activado · pulsa para desactivar' : '⛔ Desactivado · pulsa para activar';
+}
 const REMOTE_KEYS = ['bloques', 'salud', 'vista', 'alerts', 'settings', 'pausi'];
 let remoteSnap = {};
 function remotePush() {
@@ -2625,18 +2637,18 @@ function bindAlerts() {
   $('aBlockOn').addEventListener('change', () => { A.blockOn = $('aBlockOn').checked; save(); });
   $('aWalkOn').checked = A.walkOn;
   $('aWalkOn').addEventListener('change', () => { A.walkOn = $('aWalkOn').checked; save(); unlockSound(); walkSchedRender(); });
-  $('aStillOn').checked = A.stillOn; $('aStillSec').value = A.stillSec; $('aStandNag').value = A.standNag;
+  $('aStillSec').value = A.stillSec; $('aStandNag').value = A.standNag;
   $('aStandNag').addEventListener('change', () => {
     const v = Math.round(Number($('aStandNag').value));
     if (v >= 0 && v <= 30) { A.standNag = v; save(); } else $('aStandNag').value = A.standNag;
   });
-  $('aStillOn').addEventListener('change', () => { A.stillOn = $('aStillOn').checked; save(); unlockSound(); });
+  $('aStillOn').addEventListener('click', () => { A.stillOn = !A.stillOn; save(); unlockSound(); alertsSyncToggles(); });
   $('aStillSec').addEventListener('change', () => {
     const v = Math.round(Number($('aStillSec').value));
     if (v >= 20 && v <= 600) { A.stillSec = v; save(); } else $('aStillSec').value = A.stillSec;
   });
-  $('aRestOn').checked = A.restOn; $('aRestMin').value = A.restMin;
-  $('aRestOn').addEventListener('change', () => { A.restOn = $('aRestOn').checked; save(); unlockSound(); });
+  $('aRestMin').value = A.restMin; alertsSyncToggles();
+  $('aRestOn').addEventListener('click', () => { A.restOn = !A.restOn; save(); unlockSound(); alertsSyncToggles(); });
   $('aRestMin').addEventListener('change', () => {
     const v = Math.round(Number($('aRestMin').value));
     if (v >= 5 && v <= 240) { A.restMin = v; save(); } else $('aRestMin').value = A.restMin;
