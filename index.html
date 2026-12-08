@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.31</title>
+<title>Amable PC v3.32</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -943,6 +943,17 @@
   body.nav-over .navbar { z-index: 60; } /* por encima del aviso del Gestor de Gmail */
   body.screen .navbar { display: none; }
   html.claro .nav-back { filter: invert(1) hue-rotate(180deg); } /* en modo claro sigue azul oscuro */
+  /* Cada pantalla tiene el color de su botón: el fondo, y la barra de arriba un tono más oscuro */
+  html[data-sec="vista"], html[data-sec="pc"] { --sec: #0369A1; --sec-dk: #075985; }
+  html[data-sec="pasos"] { --sec: #15803D; --sec-dk: #166534; }
+  html[data-sec="bloques"] { --sec: #B45309; --sec-dk: #92400E; }
+  html[data-sec="agua"] { --sec: #0F766E; --sec-dk: #115E59; }
+  html[data-sec="focus"] { --sec: #B91C1C; --sec-dk: #991B1B; }
+  html[data-sec="correo"] { --sec: #6D28D9; --sec-dk: #5B21B6; }
+  html[data-sec], html[data-sec] body { background: var(--sec); } /* el color llega también por arriba y por abajo */
+  html[data-sec] .navbar { background: var(--sec-dk); border-bottom: 3px solid rgba(255,255,255,0.18); }
+  html[data-sec] .cele { background: var(--sec); }
+  html[data-sec] .cele-box { border-color: rgba(255,255,255,0.35) !important; }
 </style>
 </head>
 <body>
@@ -1746,7 +1757,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.31';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.32';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -3678,8 +3689,10 @@ iconWatch(document);
 const VIEWS = { '': 'home', vista: 'vista', bloques: 'home', pasos: 'app', pc: 'pc', agua: 'home' };
 let fromHome = false;
 // Nombre de cada pantalla en la barra fija (solo el texto, sin icono)
+function secSet(id) { if (id) document.documentElement.dataset.sec = id; else delete document.documentElement.dataset.sec; }
 function navbarSet(id) {
   const on = id && id !== 'home';
+  secSet(on ? id : null);
   $('navbar').classList.toggle('hidden', !on);
   document.body.classList.toggle('has-nav', !!on);
   if (!on) return;
@@ -3697,6 +3710,7 @@ function navFit() {
 // Aviso del Gestor de Gmail (desde el móvil): también con la barra fija arriba; «<» cierra el aviso y vuelve a donde estabas
 function correoPcAbrir() {
   $('correoPcModal').classList.remove('hidden');
+  secSet('correo');
   document.body.classList.add('nav-over');
   $('navbar').classList.remove('hidden');
   $('navTitle').textContent = 'Gestor de Gmail';
@@ -4756,12 +4770,15 @@ function focusOpen() {
     $('fErr').textContent = ''; $('fMicHint').classList.remove('warn'); $('fMicHint').textContent = 'Escríbelo o pulsa el micrófono y díctalo.';
   }
   $('focusModal').classList.remove('hidden');
+  secSet('focus'); $('navbar').classList.remove('hidden'); document.body.classList.add('nav-over'); $('navTitle').textContent = 'Modo concentración'; navFit();
   if (!run && !(/Android|iPhone|iPad/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1)) setTimeout(() => $('fTask').focus(), 100); // en el móvil no se abre el teclado solo
 }
 function focusClose() {
   if (fRec) { try { fRec.stop(); } catch (e) {} fRec = null; }
   dictTarget = null; $('fMic').classList.remove('rec');
   $('focusModal').classList.add('hidden');
+  document.body.classList.remove('nav-over');
+  navbarSet(VIEWS[location.hash.replace('#', '')] || 'home');
 }
 function focusSubmit() {
   const min = Math.round(Number($('fMin').value)), every = Math.round(Number($('fEvery').value || 0));
@@ -5567,7 +5584,7 @@ function initShell() {
   }));
   homeOrderInit();
   document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', goBack));
-  $('navBack').addEventListener('click', () => { if (!$('correoPcModal').classList.contains('hidden')) correoPcCerrar(); else goBack(); });
+  $('navBack').addEventListener('click', () => { if (!$('correoPcModal').classList.contains('hidden')) correoPcCerrar(); else if (!$('focusModal').classList.contains('hidden')) focusClose(); else goBack(); });
   addEventListener('hashchange', showView);
   swipeInit();
   pullInit();
