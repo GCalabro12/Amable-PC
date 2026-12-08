@@ -103,6 +103,8 @@
   .vol-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; color: #94a3b8; font-size: 0.9rem; }
   .check { display: flex; align-items: center; gap: 8px; color: #cbd5e1; font-size: 0.85rem; font-weight: 400; margin: 12px 0 0; cursor: pointer; }
   .check input { width: 18px; height: 18px; accent-color: #4ade80; flex: none; }
+  .vsec { margin-top: 26px; padding-top: 18px; border-top: 3px solid rgba(148,163,184,0.35); }
+  .vsec h3 { margin: 0; font-size: 1.1rem; color: #F8FAFC; }
   .yt-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 0.5rem; overflow: hidden; background: #000; margin-top: 10px; }
   .yt-wrap.collapsed { width: 1px; height: 1px; aspect-ratio: auto; opacity: 0; pointer-events: none; margin: 0; }
   .yt-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -1048,27 +1050,41 @@
   </div>
   <div class="card">
     <details open>
-    <summary>⏲ Programar los cronómetros</summary>
-    <div class="row">
-      <div><label for="vEvery">Pausa cada (minutos)</label><input type="number" id="vEvery" min="1" max="180" inputmode="numeric"></div>
-      <div><label for="vDur">Duración (segundos)</label><input type="number" id="vDur" min="5" max="600" inputmode="numeric"></div>
+    <summary>⚙ Ajustes de la visión y movimiento</summary>
+    <div class="vsec">
+      <h3>🤸 Pausas de movimiento</h3>
+      <button class="btn-outline mt" id="vMoveOn"></button>
+      <details open style="margin-top:12px">
+        <summary>Ajustes de la pausa de movimiento</summary>
+        <div class="row">
+          <div><label for="vMoveEvery">Cada (minutos)</label><input type="number" id="vMoveEvery" min="20" max="240" inputmode="numeric"></div>
+          <div><label for="vMoveDur">Duración (minutos)</label><input type="number" id="vMoveDur" min="1" max="15" inputmode="numeric"></div>
+        </div>
+        <div class="hint">Cuando toca, la visión panorámica se convierte en una pausa de movimiento: estiramientos, manos y muñecas, piernas o caminar (en la mesa elevadora o por casa).</div>
+        <label for="vWalkRest">Pedir la pausa de movimiento solo si llevas sentado al menos (minutos; 0 = sin esperar)</label>
+        <input type="number" id="vWalkRest" min="0" max="120" inputmode="numeric">
+        <div class="hint">No te pide levantarte si estás caminando o de pie: cuenta el tiempo desde la última vez que diste un paso (o estuviste de pie).</div>
+      </details>
+      <button class="btn-outline mt" id="vTestMove">Probar pausa de movimiento</button>
     </div>
-    <div class="row">
-      <div><label for="vDist">Mirar a (metros)</label><input type="number" id="vDist" min="1" max="50" inputmode="numeric"></div>
-      <div><label for="vRemind">Si no la haces, recordar cada (minutos; hasta 5 veces)</label><input type="number" id="vRemind" min="1" max="30" inputmode="numeric" placeholder="3"></div>
+    <div class="vsec">
+      <h3>👁 Visión panorámica</h3>
+      <button class="btn-outline mt" id="vVistaOn"></button>
+      <details open style="margin-top:12px">
+        <summary>Ajustes de la visión panorámica</summary>
+        <div class="row">
+          <div><label for="vEvery">Pausa cada (minutos)</label><input type="number" id="vEvery" min="1" max="180" inputmode="numeric"></div>
+          <div><label for="vDur">Duración (segundos)</label><input type="number" id="vDur" min="5" max="600" inputmode="numeric"></div>
+        </div>
+        <div class="row">
+          <div><label for="vDist">Mirar a (metros)</label><input type="number" id="vDist" min="1" max="50" inputmode="numeric"></div>
+          <div><label for="vRemind">Si no la haces, recordar cada (minutos; hasta 5 veces)</label><input type="number" id="vRemind" min="1" max="30" inputmode="numeric" placeholder="3"></div>
+        </div>
+        <div class="hint">Regla 20-20-20 de la Academia Americana de Oftalmología: cada 20 minutos, 20 segundos mirando a 20 pies (unos 6 metros).</div>
+      </details>
+      <button class="btn-outline mt" id="vTest">Probar visión panorámica</button>
     </div>
-    <div class="hint">Regla 20-20-20 de la Academia Americana de Oftalmología: cada 20 minutos, 20 segundos mirando a 20 pies (unos 6 metros).</div>
-    <label class="check" style="margin-top:14px"><input type="checkbox" id="vMoveOn"> 🤸 Pausa de movimiento</label>
-    <div class="row">
-      <div><label for="vMoveEvery">Cada (minutos)</label><input type="number" id="vMoveEvery" min="20" max="240" inputmode="numeric"></div>
-      <div><label for="vMoveDur">Duración (minutos)</label><input type="number" id="vMoveDur" min="1" max="15" inputmode="numeric"></div>
-    </div>
-    <div class="hint">Cuando toca, la visión panorámica se convierte en una pausa de movimiento: estiramientos, manos y muñecas, piernas o caminar (en la mesa elevadora o por casa).</div>
-    <label for="vWalkRest">Pedir la pausa de movimiento solo si llevas sentado al menos (minutos; 0 = sin esperar)</label>
-    <input type="number" id="vWalkRest" min="0" max="120" inputmode="numeric">
-    <div class="hint">No te pide levantarte si estás caminando o de pie: cuenta el tiempo desde la última vez que diste un paso (o estuviste de pie).</div>
     <div class="hint" style="margin-top:14px">El aviso de <b>fin de jornada</b> y los <b>ojos de noche</b> se programan en el menú ☰, en <b>Avisos</b>.</div>
-    <button class="btn-outline mt" id="vTest">Probar una pausa ahora</button>
     </details>
   </div>
 </div>
@@ -1768,7 +1784,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.33';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.34';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4250,6 +4266,12 @@ function vistaNotify(pending) {
     n.onclick = () => { window.focus(); n.close(); };
   } catch (e) {}
 }
+// Botones de activar/desactivar de las dos secciones (visión panorámica y pausa de movimiento)
+function vistaSyncToggles() {
+  const V = db.vista;
+  if ($('vMoveOn')) $('vMoveOn').textContent = V.moveOn ? '✅ Activada · pulsa para desactivar' : '⛔ Desactivada · pulsa para activar';
+  if ($('vVistaOn')) $('vVistaOn').textContent = V.active ? '✅ Activada · pulsa para desactivar' : '⛔ Desactivada · pulsa para activar';
+}
 function vistaStart() {
   const V = db.vista;
   unlockSound();
@@ -4358,12 +4380,13 @@ function vistaNextAct(move) {
   V[key] = n + 1;
   return { title, text: variant };
 }
-function vistaBreak() {
+function vistaBreak(forceMove) {
   const V = db.vista;
   clearInterval(vReminder); clearTimeout(vAlertSpeak); vAlerting = false; vistaNotifClose();
   $('vAlert').classList.add('hidden');
   unlockSound();
-  const move = vistaIsMove();
+  // forceMove: true = prueba de movimiento, false = prueba de visión; si no viene (aviso real), decide la regla
+  const move = forceMove === true ? true : forceMove === false ? false : vistaIsMove();
   vForceMove = false;
   vBreakMove = move;
   vBreakDur = move ? V.moveDur * 60 : V.dur;
@@ -4443,6 +4466,7 @@ function vistaTick() {
   $('vRing').style.strokeDashoffset = EYE_C * (1 - left / total);
   $('vToggle').innerHTML = V.active ? ICON_PAUSE.replace('<svg', '<svg class="ic"') + 'Detener' : ICON_PLAY.replace('<svg', '<svg class="ic"') + 'Empezar';
   $('vToggle').className = (V.active ? 'stop' : 'btn-sky') + ' mt';
+  vistaSyncToggles();
   $('vStatus').textContent = V.active
     ? `Te aviso cada ${V.every} minutos para mirar a ${V.dist} metros durante ${V.dur} segundos.`
     : `Regla 20-20-20: cada ${V.every} minutos, ${V.dur} segundos mirando a ${V.dist} metros.`;
@@ -5190,8 +5214,10 @@ function bindVista() {
   });
   num('vEvery', 'every', 1, 180); num('vDur', 'dur', 5, 600); num('vDist', 'dist', 1, 50); num('vRemind', 'remind', 1, 30);
   // pausa de movimiento
-  $('vMoveOn').checked = V.moveOn; $('vMoveEvery').value = V.moveEvery; $('vMoveDur').value = V.moveDur;
-  $('vMoveOn').addEventListener('change', () => { V.moveOn = $('vMoveOn').checked; V.lastMove = Date.now(); save(); });
+  $('vMoveEvery').value = V.moveEvery; $('vMoveDur').value = V.moveDur;
+  $('vMoveOn').addEventListener('click', () => { V.moveOn = !V.moveOn; V.lastMove = Date.now(); save(); vistaSyncToggles(); });
+  $('vVistaOn').addEventListener('click', () => db.vista.active ? vistaStop() : vistaStart());
+  vistaSyncToggles();
   num('vMoveEvery', 'moveEvery', 20, 240); num('vMoveDur', 'moveDur', 1, 15);
   $('vWalkRest').value = V.walkRest; num('vWalkRest', 'walkRest', 0, 120);
   // cierre de jornada y ojos de noche
@@ -5208,7 +5234,8 @@ function bindVista() {
   $('deSel').addEventListener('change', () => { const e = dayEnd(), v = $('deSel').value; if (v === 'off') e.on = false; else { e.on = true; e.time = v; e.done = ''; } save(); });
   $('niSel').addEventListener('change', () => { const e = dayEnd(), v = $('niSel').value; if (v === 'off') e.nightOn = false; else { e.nightOn = true; e.flux = false; e.nightTime = v; e.nightDone = ''; } save(); });
   $('vToggle').addEventListener('click', () => db.vista.active ? vistaStop() : vistaStart());
-  $('vTest').addEventListener('click', vistaBreak);
+  $('vTest').addEventListener('click', () => vistaBreak(false));
+  $('vTestMove').addEventListener('click', () => vistaBreak(true));
   $('vStartBreak').addEventListener('click', vistaBreak);
   $('vSnooze').addEventListener('click', vistaSnooze);
   $('vAlertHome').addEventListener('click', vistaAlertHome);
