@@ -450,7 +450,8 @@
   .home .logo { position: relative; width: 72px; height: 72px; margin-top: 0; animation: pcbm-breathe 6s var(--ease-breath) infinite; }
   .home-title { position: relative; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.4px; margin: 0; text-align: left; color: #F8FAFC; animation: pcbm-text-in 0.6s var(--ease-out) both; }
   .quiet-btn { width: auto; margin: 14px auto 0; display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.5); color: #7DD3FC; animation: pcbm-text-in 0.6s var(--ease-out) 0.15s both; }
-  .quiet-btn.on { background: #FACC15; border-color: #FACC15; color: #0F172A; }
+  .quiet-btn.on { background: #B91C1C; border-color: #B91C1C; color: #fff; }
+  html.claro .quiet-btn.on { background: #FF9F8C; border-color: #FF9F8C; color: #040608; }
   .home.pre .quiet-btn { animation: none; opacity: 0; }
   .home-sub { font-size: 15px; line-height: 22px; color: #CBD5E1; margin: 6px 0 0; text-align: center; animation: pcbm-text-in 0.6s var(--ease-out) 0.1s both; }
   .home-btns { display: flex; flex-direction: column; gap: 14px; width: 100%; margin-top: 14px; }
@@ -1786,7 +1787,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.40';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.41';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -5694,7 +5695,7 @@ function quietRender() {
   const q = !!db.settings.quiet, b = $('quietBtn'); if (!b) return;
   b.classList.toggle('on', q);
   b.setAttribute('aria-pressed', q ? 'true' : 'false');
-  b.textContent = q ? '▶ Avisos en pausa · tocar para activarlos' : 'Avisos y voces activados';
+  b.textContent = q ? '▶ Avisos y voces en pausa' : 'Avisos y voces activados';
 }
 let quietMusicHold = false; // la música del móvil estaba sonando cuando se pulsó pausar
 function quietToggle() {
