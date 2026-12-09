@@ -956,6 +956,8 @@
   html[data-sec] .navbar { background: var(--sec-dk); border-bottom: 3px solid rgba(255,255,255,0.18); }
   html[data-sec] .cele { background: var(--sec); }
   html[data-sec] .cele-box { border-color: rgba(255,255,255,0.35) !important; }
+  html[data-sec] .wrap.view > :not(.card):not(button):not(.how-btn) { color: #fff; } /* texto sobre el color de la pantalla: blanco */
+  html[data-sec] .how-btn { color: #fff; background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.6); } /* «Cómo funciona» legible sobre el color */
   /* Modo claro: el filtro invierte y gira el tono, así que estos son los colores previos (salen como los de arriba) */
   html.claro[data-sec="vista"], html.claro[data-sec="pc"] { --sec: #53B9F1; --sec-dk: #71C3EF; }
   html.claro[data-sec="pasos"] { --sec: #4BB673; --sec-dk: #74C392; }
@@ -963,6 +965,8 @@
   html.claro[data-sec="agua"] { --sec: #4FB6AE; --sec-dk: #76C3BE; }
   html.claro[data-sec="focus"] { --sec: #FF9F8C; --sec-dk: #FFA693; }
   html.claro[data-sec="correo"] { --sec: #A879FF; --sec-dk: #B78BFF; }
+  html.claro[data-sec] .wrap.view > :not(.card):not(button):not(.how-btn) { color: #040608; } /* en claro se invierte: así sale blanco */
+  html.claro[data-sec] .how-btn { color: #040608; } /* en claro se invierte: «Cómo funciona» sale blanco */
   html.claro .nav-title { color: #040608; }
   html.claro button.stop { background: #FF9F8C; }
   html.claro button.stop:hover { background: #FFA693; }
@@ -1466,7 +1470,6 @@
 <!-- Aviso: hora de dormir -->
 <div class="cele hidden" id="focusModal">
   <div class="cele-box" style="border-color:#DC2626">
-    <button id="fClose" class="f-back">← Inicio</button>
     <div class="cele-title" style="color:#DC2626" id="focusTitle">🎯 Modo concentración</div>
     <button class="how-btn" data-how="focus">ℹ️ Cómo funciona</button>
     <div id="focusForm">
@@ -1783,7 +1786,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.39';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.40';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -5721,7 +5724,6 @@ function homeOrderInit() {
   $('quietBtn').addEventListener('click', quietToggle);
   // modo concentración
   $('fGo').addEventListener('click', focusSubmit);
-  $('fClose').addEventListener('click', focusClose);
   $('fStop2').addEventListener('click', () => { focusClose(); focusStop(false); });
   $('fPause').addEventListener('click', focusPauseToggle);
   const hold = $('pactHold');
