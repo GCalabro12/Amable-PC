@@ -1783,7 +1783,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.38';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.39';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -5691,7 +5691,7 @@ function quietRender() {
   const q = !!db.settings.quiet, b = $('quietBtn'); if (!b) return;
   b.classList.toggle('on', q);
   b.setAttribute('aria-pressed', q ? 'true' : 'false');
-  b.textContent = q ? '▶ Avisos en pausa · tocar para activarlos' : '⏸ Pausar avisos y voces';
+  b.textContent = q ? '▶ Avisos en pausa · tocar para activarlos' : 'Avisos y voces activados';
 }
 let quietMusicHold = false; // la música del móvil estaba sonando cuando se pulsó pausar
 function quietToggle() {
