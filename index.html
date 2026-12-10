@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.46</title>
+<title>Amable PC v3.47</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1797,7 +1797,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.46';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.47';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -3387,7 +3387,8 @@ function scrData(m) {
       }
     }
     { // ventana flotante: en lugar del bloque, la cuenta atrás hasta levantarse (o sentarse) y los minutos del tramo
-      const dk = m.desk && m.desk.by !== 'steps' && m.desk.on !== false ? m.desk : null;
+      // por tiempo: siempre; por pasos: solo mientras estás sentado (de pie el tramo acaba con los pasos, no con el reloj)
+      const dk = m.desk && m.desk.on !== false && (m.desk.by !== 'steps' || (m.desk.mode !== 'stand' && m.desk.left > 0)) ? m.desk : null;
       scrDesk = dk ? { mode: dk.mode, end: Date.now() + (dk.left || 0), sit: dk.sit, stand: dk.stand } : null;
       $('sBlockTxt').parentElement.classList.toggle('has-cnt', !!dk);
       $('sDeskCnt').classList.toggle('hidden', !dk);
