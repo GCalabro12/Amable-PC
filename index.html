@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.44</title>
+<title>Amable PC v3.45</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1445,8 +1445,7 @@
 
 <!-- Aviso: toca pausa de vista -->
 <div class="cele hidden" id="vAlert">
-  <div class="cele-box" style="border-color:#38bdf8;position:relative;padding-top:3.4rem">
-    <button class="f-back" id="vAlertHome" style="background:#0284C7">← Inicio</button>
+  <div class="cele-box" style="border-color:#38bdf8;position:relative">
     <div class="cele-art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" aria-hidden="true"><ellipse cx="100" cy="204" rx="50" ry="7" fill="#1E293B" opacity=".9"/><path d="M100 50 L100 34" stroke="#4ADE80" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="27" r="16" fill="#FACC15" opacity=".18"/><circle cx="100" cy="27" r="9" fill="#FACC15"/><g fill="none" stroke="#4ADE80" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M42 104 L26 122"/><path d="M158 104 L174 122"/><path d="M82 146 L80 182"/><path d="M118 146 L120 182"/></g><circle cx="26" cy="122" r="7" fill="#4ADE80"/><circle cx="174" cy="122" r="7" fill="#4ADE80"/><rect x="62" y="180" width="30" height="16" rx="8" fill="#F8FAFC"/><rect x="108" y="180" width="30" height="16" rx="8" fill="#F8FAFC"/><rect x="62" y="190" width="30" height="6" rx="3" fill="#4ADE80"/><rect x="108" y="190" width="30" height="6" rx="3" fill="#4ADE80"/><rect x="38" y="50" width="124" height="98" rx="30" fill="#38BDF8"/><rect x="50" y="62" width="100" height="74" rx="20" fill="#0F172A"/><path d="M76 96 Q84 88 92 96" fill="none" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round"/><path d="M108 96 Q116 88 124 96" fill="none" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round"/><path d="M90 113 Q100 122 110 113" fill="none" stroke="#F8FAFC" stroke-width="4.5" stroke-linecap="round"/><circle cx="68" cy="116" r="6" fill="#FB7185" opacity=".7"/><circle cx="132" cy="116" r="6" fill="#FB7185" opacity=".7"/></svg></div>
     <div class="cele-title sky">Visión panorámica</div>
     <div class="cele-sub" id="vAlertSub">Llevas 20 minutos mirando la pantalla</div>
@@ -1793,7 +1792,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.44';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.45';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -3742,6 +3741,16 @@ function navFit() {
   let fs = 34; t.style.fontSize = fs + 'px';
   while (fs > 18 && t.scrollWidth > t.clientWidth + 1) { fs--; t.style.fontSize = fs + 'px'; }
 }
+// Aviso de pausa de visión panorámica: sale con la barra fija de arriba, igual que las demás pantallas (en lugar del botón «← Inicio»).
+// La barra se pone encima del aviso mientras está visible; al cerrarlo, vuelve a la pantalla de antes.
+let vAlertNav = false;
+function vAlertNavSync() {
+  const on = !$('vAlert').classList.contains('hidden');
+  if (on === vAlertNav) return;
+  vAlertNav = on;
+  if (on) { navbarSet('vista'); document.body.classList.add('nav-over'); }
+  else { document.body.classList.remove('nav-over'); navbarSet(VIEWS[location.hash.replace('#', '')] || 'home'); }
+}
 // Aviso del Gestor de Gmail (desde el móvil): también con la barra fija arriba; «<» cierra el aviso y vuelve a donde estabas
 function correoPcAbrir() {
   $('correoPcModal').classList.remove('hidden');
@@ -5246,7 +5255,6 @@ function bindVista() {
   $('vTestMove').addEventListener('click', () => vistaBreak(true));
   $('vStartBreak').addEventListener('click', vistaBreak);
   $('vSnooze').addEventListener('click', vistaSnooze);
-  $('vAlertHome').addEventListener('click', vistaAlertHome);
   $('vEnd').addEventListener('click', () => vistaBreakEnd(false));
   setInterval(vistaTick, 1000);
   vistaTick();
@@ -5630,7 +5638,8 @@ function initShell() {
   }));
   homeOrderInit();
   document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', goBack));
-  $('navBack').addEventListener('click', () => { if (!$('correoPcModal').classList.contains('hidden')) correoPcCerrar(); else if (!$('focusModal').classList.contains('hidden')) focusClose(); else goBack(); });
+  $('navBack').addEventListener('click', () => { if (!$('vAlert').classList.contains('hidden')) vistaAlertHome(); else if (!$('correoPcModal').classList.contains('hidden')) correoPcCerrar(); else if (!$('focusModal').classList.contains('hidden')) focusClose(); else goBack(); });
+  new MutationObserver(vAlertNavSync).observe($('vAlert'), { attributes: true, attributeFilter: ['class'] }); // el aviso de pausa muestra la barra de arriba
   addEventListener('hashchange', showView);
   swipeInit();
   pullInit();
