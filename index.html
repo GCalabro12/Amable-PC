@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.45</title>
+<title>Amable PC v3.46</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -155,6 +155,11 @@
   .scr-stats { display: flex; justify-content: flex-end; gap: 3.5vw; margin-top: 2vh; font-size: clamp(11px, min(2vw, 3vh), 26px); color: #cbd5e1; }
   .scr-stats b { display: block; font-size: clamp(18px, min(4.5vw, 7vh), 58px); color: #fff; font-variant-numeric: tabular-nums; }
   .scr-block { margin-top: 2vh; font-size: clamp(12px, min(2.6vw, 4vh), 30px); color: #facc15; font-weight: 700; font-variant-numeric: tabular-nums; }
+  /* cuenta atrás de sentado / de pie: solo en la ventana flotante, en el sitio del bloque de pasos (tocarla cambia los minutos) */
+  .scr-desk-cnt, .scr-desk-in { display: none; }
+  .pip .scr-desk-cnt:not(.hidden), .pip .scr-desk-in:not(.hidden) { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 2px 6px; border-radius: 8px; font: inherit; font-size: 12px; font-weight: 700; color: #facc15; background: rgba(250,204,21,0.12); border: 1px solid rgba(250,204,21,0.45); text-align: left; }
+  .pip .scr-desk-cnt:not(.hidden) { cursor: pointer; }
+  .pip .scr-block.has-cnt #sBlockTxt { display: none; }
   .scr-top { position: absolute; top: 1.5vh; left: 1.5vw; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; max-width: 36vw; }
   .scr-top button { width: auto; padding: 0.4rem 0.7rem; font-size: clamp(11px, 1.6vmin, 15px); background: rgba(15,23,42,0.75); border: 1px solid #475569; }
   .scr-top button:hover { background: rgba(51,65,85,0.9); }
@@ -1714,7 +1719,7 @@
       <div class="scr-stepsrow"><div class="scr-steps" id="sSteps">0</div><div class="scr-label">pasos <span id="sGoal">de 8000</span></div></div>
       <div class="desk-toggle scr-desk hidden" id="sDesk"></div>
       <div class="scr-bar"><div id="sGoalBar"></div></div>
-      <div class="scr-block"><span id="sBlockTxt">Bloque 1 · 0 / 2000</span></div>
+      <div class="scr-block"><span id="sBlockTxt">Bloque 1 · 0 / 2000</span><button class="scr-desk-cnt hidden" id="sDeskCnt" type="button" title="Tocar para cambiar los minutos"></button><input type="number" class="scr-desk-in hidden" id="sDeskIn" min="5" max="180" step="5" inputmode="numeric" aria-label="Minutos"></div>
     </div>
     <div class="scr-stats" data-box="datos">
       <button class="scr-fold" data-fold="datos" aria-label="Plegar o desplegar">▴</button>
@@ -1792,7 +1797,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.45';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.46';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -2891,6 +2896,10 @@ function castCommand(m) {
       }
       break;
     case 'deskSit': case 'deskStand': if (desk().has) deskSetMode(m.c === 'deskSit' ? 'sit' : 'stand'); break;
+    case 'deskMin': { // minutos de sentado o de pie, cambiados desde la ventana del PC: el tramo actual empieza de nuevo con ese tiempo
+      const D = desk(), k = m.k === 'stand' ? 'stand' : 'sit', v = Math.round(Number(m.min));
+      if (D.has === true && v >= 5 && v <= 180) { D[k] = v; if (D.mode === k && D.by !== 'steps') D.next = 0; save(); deskTick(); deskRender(); setTimeout(sendState, 80); }
+      break; }
     case 'taskDone': {
       const c = curBlock(); if (c < 0) break;
       const next = dayActs(dayKey(), c).find(a => !a.d);
@@ -2908,7 +2917,7 @@ function sendState() {
   const b = batteryInfo();
   castSend({ t: 'state', steps: d.steps, goal: db.settings.goal, kcal: st.kcal, mins: st.mins, block: db.alerts.block, running, video: M.id, pos: M.pos,
     battery: b ? b.level : -1, charging: b ? b.charging : false, mplay: !!(musicPlaying() && !celYT), vista: vistaState(), bloque: bloqueState(), salud: saludState(), ver: VERSION, dev: DEV_ID, quiet: isQuiet(), qbtn: !!db.settings.quiet, gp: gpLocal(),
-    desk: desk().has ? { mode: desk().mode, music: desk().music } : null,
+    desk: desk().has ? { mode: desk().mode, music: desk().music, on: desk().on, by: desk().by, sit: desk().sit, stand: desk().stand, left: desk().next ? Math.max(0, desk().next - Date.now()) : 0 } : null,
     focus: focusOn() ? { task: db.settings.focus.task || '', left: Math.max(0, db.settings.focus.until - Date.now()), min: db.settings.focus.min, every: db.settings.focus.every || 0 } : null });
 }
 function saludState() {
@@ -3162,9 +3171,34 @@ function scrNoLinkTick() {
   b.classList.toggle('hidden', !!alive);
   if (!alive) $('sNoLinkCode').textContent = 'Código ' + (scrCodeNow || lsGet('pasos_pantalla_code') || '');
 }
+// Cuenta atrás de la mesa (ventana flotante): «Te levantas en 23:10 · 60 min»; tocarla cambia los minutos del tramo actual
+let scrDesk = null;
+function scrDeskTick() {
+  const c = $('sDeskCnt'); if (!c || !scrDesk) return;
+  const sitting = scrDesk.mode !== 'stand', left = Math.max(0, Math.ceil((scrDesk.end - Date.now()) / 1000));
+  c.textContent = (sitting ? 'Te levantas en ' : 'Te sientas en ') + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + ' · ' + (sitting ? scrDesk.sit : scrDesk.stand) + ' min';
+}
+function scrDeskEnd(save) {
+  const inp = $('sDeskIn'); if (inp.classList.contains('hidden')) return;
+  inp.classList.add('hidden'); $('sDeskCnt').classList.remove('hidden');
+  if (!save || !scrDesk) return;
+  const v = Math.round(Number(inp.value)), k = inp.dataset.mode === 'stand' ? 'stand' : 'sit', cur = k === 'stand' ? scrDesk.stand : scrDesk.sit;
+  if (v >= 5 && v <= 180 && v !== cur && scrLink && scrLink.open) scrLink.send({ t: 'cmd', c: 'deskMin', k, min: v });
+}
+function scrDeskInit() {
+  $('sDeskCnt').addEventListener('click', () => {
+    if (!scrDesk) return;
+    const inp = $('sDeskIn'), sitting = scrDesk.mode !== 'stand';
+    inp.value = sitting ? scrDesk.sit : scrDesk.stand; inp.dataset.mode = sitting ? 'sit' : 'stand';
+    $('sDeskCnt').classList.add('hidden'); inp.classList.remove('hidden'); inp.focus(); inp.select();
+  });
+  $('sDeskIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); scrDeskEnd(true); } else if (e.key === 'Escape') scrDeskEnd(false); });
+  $('sDeskIn').addEventListener('blur', () => scrDeskEnd(true));
+}
 function scrEyeTick() {
   { const c = $('sClock'); if (c) c.textContent = new Date().toLocaleTimeString('es-ES', { hour12: false }); } // hora del ordenador (la de Windows)
   { const d = $('sDate'); if (d) d.textContent = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }); } // día, como en Windows: 10/12/2026
+  scrDeskTick(); // la cuenta atrás de sentado / de pie avanza cada segundo
   scrFocusTick();
   scrNoLinkTick();
   scrAudioTick();
@@ -3351,6 +3385,13 @@ function scrData(m) {
         sd.classList.toggle('hidden', !m.desk);
         if (m.desk) deskToggleMark(sd, m.desk.mode);
       }
+    }
+    { // ventana flotante: en lugar del bloque, la cuenta atrás hasta levantarse (o sentarse) y los minutos del tramo
+      const dk = m.desk && m.desk.by !== 'steps' && m.desk.on !== false ? m.desk : null;
+      scrDesk = dk ? { mode: dk.mode, end: Date.now() + (dk.left || 0), sit: dk.sit, stand: dk.stand } : null;
+      $('sBlockTxt').parentElement.classList.toggle('has-cnt', !!dk);
+      $('sDeskCnt').classList.toggle('hidden', !dk);
+      scrDeskTick();
     }
     const b = blockInfo(m.steps, m.block);
     $('sBlockTxt').textContent = `Bloque ${b.num} · ${fmt(b.done)} / ${fmt(m.block)}`;
@@ -3546,6 +3587,7 @@ function initScreen() {
     $('sPairPip').classList.remove('hidden'); // también antes de conectar el móvil
     $('sPairPip').addEventListener('click', openPip);
   }
+  scrDeskInit();
   setInterval(scrEyeTick, 500);
   scrFoldInit();
   scrOrderInit();
