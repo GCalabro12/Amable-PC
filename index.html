@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.50</title>
+<title>Amable PC v3.51</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -164,7 +164,7 @@
   .scr-desk-spin { display: flex; flex: none; flex-direction: column; align-items: center; }
   .scr-desk-spin button { font-size: 10px !important; line-height: 1 !important; }
   .scr-desk-box::-webkit-inner-spin-button, .scr-desk-box::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; } /* sin las flechitas del navegador: solo ▲ ▼ */
-  .scr-desk-box { -moz-appearance: textfield; appearance: textfield; flex: none; width: 46px; box-sizing: border-box; padding: 2px 4px; border-radius: 6px; border: 1px solid rgba(250,204,21,0.6); background: #0f172a; color: #facc15; font-family: inherit; font-size: 17px; font-weight: 800; text-align: center; }
+  input[type="number"].scr-desk-box { -moz-appearance: textfield; appearance: textfield; flex: none; width: 36px; /* más específico que la regla general de los campos numéricos (100 % de ancho) */ box-sizing: border-box; padding: 2px 4px; border-radius: 6px; border: 1px solid rgba(250,204,21,0.6); background: #0f172a; color: #facc15; font-family: inherit; font-size: 17px; font-weight: 800; text-align: center; }
   .scr-desk-u { color: #facc15; flex: none; white-space: nowrap; }
   .scr-gear { width: 14px; height: 14px; fill: none; stroke: currentColor; vertical-align: -2px; }
   /* ventana flotante: el recuadro y la cuenta atrás no se pisan con el regulador de volumen (izquierda) ni con los botones de la derecha */
@@ -1807,7 +1807,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.50';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.51';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
