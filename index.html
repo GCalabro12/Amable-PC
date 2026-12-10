@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.48</title>
+<title>Amable PC v3.49</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -163,8 +163,12 @@
   .scr-desk-x { font-size: 16px !important; padding: 2px 4px !important; }
   .scr-desk-spin { display: flex; flex-direction: column; align-items: center; }
   .scr-desk-spin button { font-size: 10px !important; line-height: 1 !important; }
-  .scr-desk-box { width: 52px; box-sizing: border-box; padding: 2px 4px; border-radius: 6px; border: 1px solid rgba(250,204,21,0.6); background: #0f172a; color: #facc15; font: inherit; font-size: 14px; text-align: center; }
+  .scr-desk-box::-webkit-inner-spin-button, .scr-desk-box::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; } /* sin las flechitas del navegador: solo ▲ ▼ */
+  .scr-desk-box { -moz-appearance: textfield; appearance: textfield; width: 38px; box-sizing: border-box; padding: 2px 4px; border-radius: 6px; border: 1px solid rgba(250,204,21,0.6); background: #0f172a; color: #facc15; font: inherit; font-size: 14px; text-align: center; }
   .scr-desk-u { color: #facc15; }
+  .scr-gear { width: 14px; height: 14px; fill: none; stroke: currentColor; vertical-align: -2px; }
+  /* ventana flotante: el recuadro y la cuenta atrás no se pisan con el regulador de volumen (izquierda) ni con los botones de la derecha */
+  .pip .scr-block { padding: 0 40px; }
   .pip .scr-block.has-cnt #sBlockTxt { display: none; }
   .scr-top { position: absolute; top: 1.5vh; left: 1.5vw; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; max-width: 36vw; }
   .scr-top button { width: auto; padding: 0.4rem 0.7rem; font-size: clamp(11px, 1.6vmin, 15px); background: rgba(15,23,42,0.75); border: 1px solid #475569; }
@@ -1725,7 +1729,7 @@
       <div class="scr-stepsrow"><div class="scr-steps" id="sSteps">0</div><div class="scr-label">pasos <span id="sGoal">de 8000</span></div></div>
       <div class="desk-toggle scr-desk hidden" id="sDesk"></div>
       <div class="scr-bar"><div id="sGoalBar"></div></div>
-      <div class="scr-block"><span id="sBlockTxt">Bloque 1 · 0 / 2000</span><button class="scr-desk-cnt hidden" id="sDeskCnt" type="button" title="Tocar para cambiar los minutos"></button><div class="scr-desk-panel hidden" id="sDeskPanel"><button class="scr-desk-x" id="sDeskX" type="button" aria-label="Cerrar">←</button><span class="scr-desk-spin"><button id="sDeskUp" type="button" aria-label="Subir 5 minutos">▲</button><button id="sDeskDn" type="button" aria-label="Bajar 5 minutos">▼</button></span><input type="number" class="scr-desk-box" id="sDeskIn" min="5" max="180" step="5" inputmode="numeric" aria-label="Minutos"><span class="scr-desk-u">minutos</span></div></div>
+      <div class="scr-block"><span id="sBlockTxt">Bloque 1 · 0 / 2000</span><button class="scr-desk-cnt hidden" id="sDeskCnt" type="button" title="Tocar para cambiar los minutos"></button><div class="scr-desk-panel hidden" id="sDeskPanel"><button class="scr-desk-x" id="sDeskX" type="button" aria-label="Cerrar">&lt;</button><span class="scr-desk-spin"><button id="sDeskUp" type="button" aria-label="Subir 5 minutos">▲</button><button id="sDeskDn" type="button" aria-label="Bajar 5 minutos">▼</button></span><input type="number" class="scr-desk-box" id="sDeskIn" min="5" max="180" step="5" inputmode="numeric" aria-label="Minutos"><span class="scr-desk-u">minutos</span></div></div>
     </div>
     <div class="scr-stats" data-box="datos">
       <button class="scr-fold" data-fold="datos" aria-label="Plegar o desplegar">▴</button>
@@ -1803,7 +1807,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.48';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.49';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -3182,7 +3186,8 @@ let scrDesk = null;
 function scrDeskTick() {
   const c = $('sDeskCnt'); if (!c || !scrDesk) return;
   const sitting = scrDesk.mode !== 'stand', mins = Math.ceil(Math.max(0, scrDesk.end - Date.now()) / 60000);
-  c.textContent = (sitting ? 'Te levantas en ' : 'Te sientas en ') + mins + (mins === 1 ? ' minuto' : ' minutos') + ' - cambiar';
+  // rueda dentada (icono de trazo) en lugar de «cambiar»: al tocarla sale el recuadro de minutos
+  c.innerHTML = (sitting ? 'Te levantas en ' : 'Te sientas en ') + mins + (mins === 1 ? ' minuto' : ' minutos') + ' <svg class="scr-gear" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-width="4" stroke-dasharray="3.2 2.8"/><circle cx="12" cy="12" r="5.2" stroke-width="2"/></svg>';
 }
 // ← cierra el recuadro; si se ha cambiado el número, lo guarda (en el móvil, el tramo actual empieza de nuevo con ese tiempo)
 function scrDeskClose(save) {
