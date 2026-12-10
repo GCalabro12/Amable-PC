@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.51</title>
+<title>Amable PC v3.52</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1807,7 +1807,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.51';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.52';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4363,6 +4363,8 @@ function vistaStop() {
 // ¿La próxima pausa toca de movimiento? (cada «moveEvery» minutos; si no, micropausa de vista)
 function vistaIsMove() {
   const V = db.vista;
+  // con mesa elevadora y sentado, la pausa que toca es siempre la de visión panorámica (de pie ya te estás moviendo)
+  if (!vForceMove && desk().has === true && desk().mode === 'sit') return false;
   // la pausa de movimiento solo se pide si llevas al menos «walkRest» minutos sentado (sin dar pasos ni estar de pie)
   if (V.walkRest > 0 && V.lastWalkEnd && Date.now() - V.lastWalkEnd < V.walkRest * 60000) return false;
   if (vForceMove) return true; // al terminar el modo concentración
@@ -4373,6 +4375,7 @@ function vistaIsMove() {
 // ¿La próxima pausa será de movimiento? (misma regla que vistaIsMove, mirada en el momento en que toque)
 function vistaNextIsMove() {
   const V = db.vista; if (!V.moveOn || !V.lastMove) return false;
+  if (desk().has === true && desk().mode === 'sit') return false; // misma regla que vistaIsMove: sentado en la mesa, visión panorámica
   const at = V.active && V.nextAt > Date.now() ? V.nextAt : Date.now();
   if (V.walkRest > 0 && V.lastWalkEnd && at - V.lastWalkEnd < V.walkRest * 60000) return false;
   return at - V.lastMove >= (V.moveEvery - 1) * 60000;
