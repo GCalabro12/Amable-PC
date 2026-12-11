@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.62</title>
+<title>Amable PC v3.63</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1758,7 +1758,7 @@
       <div class="scr-stepsrow"><div class="scr-steps" id="sSteps">0</div><div class="scr-label">pasos <span id="sGoal">de 8000</span></div></div>
       <div class="desk-toggle scr-desk hidden" id="sDesk"></div>
       <div class="scr-bar"><div id="sGoalBar"></div></div>
-      <div class="scr-block"><span id="sBlockTxt">Bloque 1 · 0 / 2000</span><button class="scr-desk-cnt hidden" id="sDeskCnt" type="button" title="Tocar para cambiar los minutos"></button><div class="scr-desk-panel hidden" id="sDeskPanel"><button class="scr-desk-x" id="sDeskX" type="button" aria-label="Cerrar">&lt;</button><span class="scr-desk-spin"><button id="sDeskUp" type="button" aria-label="Subir 5 minutos">▲</button><button id="sDeskDn" type="button" aria-label="Bajar 5 minutos">▼</button></span><input type="number" class="scr-desk-box" id="sDeskIn" min="5" max="180" step="5" inputmode="numeric" aria-label="Minutos"><span class="scr-desk-u">minutos</span></div><div class="scr-desk-hint hidden" id="sDeskHint"></div></div>
+      <div class="scr-block"><span id="sBlockTxt">Bloque 1 · 0 / 2000</span><button class="scr-desk-cnt hidden" id="sDeskCnt" type="button" title="Tocar para cambiar los minutos"></button><div class="scr-desk-panel hidden" id="sDeskPanel"><button class="scr-desk-x" id="sDeskX" type="button" aria-label="Cerrar">&lt;</button><span class="scr-desk-spin"><button id="sDeskUp" type="button" aria-label="Subir 5 minutos">▲</button><button id="sDeskDn" type="button" aria-label="Bajar 5 minutos">▼</button></span><input type="number" class="scr-desk-box" id="sDeskIn" min="5" max="180" step="5" inputmode="numeric" aria-label="Minutos"><span class="scr-desk-u" id="sDeskU">min sentado</span></div><div class="scr-desk-hint hidden" id="sDeskHint"></div></div>
     </div>
     <div class="scr-stats" data-box="datos">
       <button class="scr-fold" data-fold="datos" aria-label="Plegar o desplegar">▴</button>
@@ -1836,7 +1836,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.62';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.63';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -3260,6 +3260,7 @@ function scrDeskInit() {
     if (!scrDesk) return;
     const inp = $('sDeskIn'), k = scrDesk.mode === 'stand' ? 'stand' : scrDesk.mode === 'ball' ? 'ball' : 'sit';
     inp.value = scrDesk[k]; inp.dataset.mode = k;
+    $('sDeskU').textContent = k === 'stand' ? 'min caminando' : k === 'ball' ? 'min en la pelota' : 'min sentado'; // aclara qué tiempo se está cambiando
     $('sDeskCnt').classList.add('hidden'); $('sDeskPanel').classList.remove('hidden');
   });
   $('sDeskX').addEventListener('click', () => scrDeskClose(true));
