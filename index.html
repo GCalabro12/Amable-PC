@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.52</title>
+<title>Amable PC v3.53</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -302,7 +302,15 @@
   @keyframes needPlay { 50% { box-shadow: 0 0 10px 3px rgba(74,222,128,0.6); } }
   .scr-ico.off .cross { display: block; }
   .scr-ico.off .play { display: none; }
-  .scr-vslider { writing-mode: vertical-lr; direction: rtl; width: 22px; height: 100%; min-height: 60px; margin: 0; padding: 0; accent-color: #4ade80; cursor: pointer; } /* los avisos no tapan los botones */
+  .scr-vslider { writing-mode: vertical-lr; direction: rtl; width: 22px; flex: 1 1 0; height: auto; min-height: 60px; margin: 0; padding: 0; accent-color: #4ade80; cursor: pointer; } /* los avisos no tapan los botones */
+  /* Volumen aparte para los avisos y las voces: botón (campana) encima del regulador de la música y desplegable */
+  .scr-av-btn { flex: none; width: 22px; height: 22px; padding: 3px; border-radius: 7px; background: rgba(15,23,42,0.75); border: 1px solid #475569; color: #e2e8f0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .scr-av-btn svg { width: 100%; height: 100%; }
+  .scr-av-btn:hover, .scr-av-btn.on { background: #334155; color: #facc15; border-color: #facc15; }
+  .scr-av-pop { position: absolute; left: 28px; top: 0; z-index: 6; display: flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 10px; background: #0f172a; border: 1px solid #facc15; color: #facc15; font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.5); }
+  .scr-av-pop.hidden { display: none; }
+  .scr-av-pop input[type="range"] { width: 90px; flex: none; accent-color: #facc15; }
+  .scr-av-pop b { min-width: 24px; text-align: right; color: #fff; }
   @keyframes eyePulse { 50% { opacity: 0.55; transform: scale(1.04); } }
   @keyframes eyeFade { 50% { opacity: 0.55; } }
   /* Ventana grande: la misma columna, a la derecha, dejando ver el vídeo */
@@ -1713,7 +1721,9 @@
     <div class="scr-pasos" data-box="pasos">
       <button class="scr-fold" data-fold="pasos" aria-label="Plegar o desplegar">▴</button>
       <div class="scr-side left">
-        <input type="range" class="scr-vslider" id="sVol2" min="0" max="100" step="1" aria-label="Volumen del vídeo" title="Volumen">
+        <button class="scr-av-btn" id="sAvBtn" type="button" aria-label="Volumen de los avisos y las voces" title="Volumen de avisos y voces"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg></button>
+        <input type="range" class="scr-vslider" id="sVol2" min="0" max="100" step="1" aria-label="Volumen de la música del vídeo" title="Volumen de la música">
+        <div class="scr-av-pop hidden" id="sAvPop"><span>Avisos y voces</span><input type="range" id="sAv" min="0" max="100" step="1" aria-label="Volumen de los avisos y las voces"><b id="sAvVal">100</b></div>
       </div>
       <div class="scr-side right">
         <button class="scr-ico" id="sSpk" aria-label="Activar o silenciar el sonido del vídeo" title="Sonido del vídeo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -1807,7 +1817,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.52';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.53';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -2215,6 +2225,15 @@ function audio() {
   if (actx.state === 'suspended') actx.resume();
   return actx;
 }
+// Volumen de los avisos y las voces (aparte del de la música del vídeo): 0–1, se guarda en esta pantalla del PC
+let avVol = (() => { const s = lsGet('pasos_pantalla_vol_av'); const n = Number(s); return s !== null && n >= 0 && n <= 100 ? n / 100 : 1; })();
+let avNode = null;
+function avOut() {
+  const c = audio(); if (!c) return null;
+  if (!avNode || avNode.context !== c) { avNode = c.createGain(); avNode.connect(c.destination); }
+  avNode.gain.value = avVol;
+  return avNode;
+}
 function tone(freq, start, dur, type = 'sine', vol = 0.25, dest = null) {
   const c = audio(); if (!c) return;
   const o = c.createOscillator(), g = c.createGain();
@@ -2222,7 +2241,7 @@ function tone(freq, start, dur, type = 'sine', vol = 0.25, dest = null) {
   g.gain.setValueAtTime(0.0001, start);
   g.gain.exponentialRampToValueAtTime(vol, start + 0.012);
   g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-  o.connect(g).connect(dest || c.destination);
+  o.connect(g).connect(dest || avOut() || c.destination);
   o.start(start); o.stop(start + dur + 0.05);
 }
 const SOUNDS = {
@@ -2303,7 +2322,7 @@ function speak(text, done, pause, ack) {
   if (!('speechSynthesis' in window)) return fin();
   const W = speechWin();
   const u = new W.SpeechSynthesisUtterance(text);
-  u.lang = 'es-ES';
+  u.lang = 'es-ES'; u.volume = avVol; // el volumen de los avisos y voces va aparte del de la música
   const v = pickVoice(W); if (v) u.voice = v;
   if (musicPlaying()) { yt.setVolume(Math.round(M.vol * 0.25)); ducked = true; } // baja la música mientras habla
   u.onend = fin;
@@ -3559,6 +3578,23 @@ function initScreen() {
   document.addEventListener('pointerdown', unlockSound, { once: true }); // el navegador solo deja hablar tras un toque
   $('sVol').value = scrVol; $('sVolVal').textContent = scrVol; $('sVol2').value = scrVol;
   $('sVol2').addEventListener('input', () => { $('sVol').value = $('sVol2').value; $('sVol').dispatchEvent(new Event('input')); });
+  // Volumen aparte de los avisos y las voces (campana): desplegable que se cierra solo; al soltar suena una campanita de prueba
+  let avPopT = null;
+  const avPopClose = () => { clearTimeout(avPopT); $('sAvPop').classList.add('hidden'); $('sAvBtn').classList.remove('on'); };
+  const avPopKeep = () => { clearTimeout(avPopT); avPopT = setTimeout(avPopClose, 6000); };
+  $('sAv').value = Math.round(avVol * 100); $('sAvVal').textContent = Math.round(avVol * 100);
+  $('sAvBtn').addEventListener('click', () => {
+    const open = $('sAvPop').classList.contains('hidden');
+    if (!open) return avPopClose();
+    $('sAvPop').classList.remove('hidden'); $('sAvBtn').classList.add('on'); avPopKeep();
+  });
+  $('sAv').addEventListener('input', () => {
+    const n = Number($('sAv').value); avVol = n / 100; $('sAvVal').textContent = n; lsSet('pasos_pantalla_vol_av', n);
+    if (avNode) avNode.gain.value = avVol;
+    avPopKeep();
+  });
+  $('sAv').addEventListener('change', () => { const c = audio(); if (c) SOUNDS.campana(c.currentTime + 0.02); });
+  document.addEventListener('pointerdown', e => { if (!$('sAvPop').classList.contains('hidden') && !e.target.closest('#sAvPop, #sAvBtn')) avPopClose(); });
   $('sSpk').addEventListener('click', () => {
     if (scrYTReady && scrYT.isMuted() && scrVol === 0) { $('sVol').value = 60; $('sVol').dispatchEvent(new Event('input')); }
     else $('sSound').click();
@@ -4251,7 +4287,7 @@ function renderHome() {
 // Banda sonora de PC & Body-mind (unos 7 s): acordes suaves de fondo y una melodía en tres frases que termina en destellos
 function playTheme() {
   const c = audio(); if (!c) return;
-  const master = c.createGain(); master.gain.value = 0.9; master.connect(c.destination);
+  const master = c.createGain(); master.gain.value = 0.9; master.connect(avOut() || c.destination);
   const t = c.currentTime + 0.05;
   // acordes de fondo: Do · La menor · Fa · Do
   [[['C4', 'G4', 'E5'], 0, 2.6], [['A3', 'E4', 'C5'], 2.3, 2.2], [['F3', 'C4', 'A4'], 4.2, 1.8], [['C4', 'G4', 'E5'], 5.6, 2.6]]
@@ -4314,7 +4350,7 @@ const RELAX_VOL = 2.5;
 function startRelax() {
   const c = audio(); if (!c) return;
   stopRelax();
-  const master = c.createGain(); master.gain.value = 1; master.connect(c.destination);
+  const master = c.createGain(); master.gain.value = 1; master.connect(avOut() || c.destination);
   const chords = [['C4', 'E4', 'G4', 'B4'], ['A3', 'C4', 'E4', 'G4'], ['F3', 'A3', 'C4', 'E4'], ['G3', 'B3', 'D4', 'E4']];
   const bells = ['E5', 'G5', 'A5', 'C6', 'D6', 'E6'];
   let i = 0;
