@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.63</title>
+<title>Amable PC v3.64</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -172,6 +172,11 @@
   /* ventana flotante: el recuadro y la cuenta atrás no se pisan con el regulador de volumen (izquierda) ni con los botones de la derecha */
   .pip .scr-block { padding: 0 34px; }
   .pip .scr-block.has-cnt #sBlockTxt { display: none; }
+  /* con mesa elevadora (hay fila de iconos sentado/de pie): altavoz y pantalla suben junto a «pasos», y los recuadros de debajo ocupan todo el ancho */
+  .pip .scr-pasos:has(.scr-desk:not(.hidden)) .scr-side.right { top: 44px; transform: none; }
+  .pip .scr-pasos:has(.scr-desk:not(.hidden)) .scr-block { padding: 0; }
+  .pip .scr-pasos:has(.scr-desk:not(.hidden)) .scr-side.left { pointer-events: none; } /* su caja larga no tapa el borde de los recuadros */
+  .pip .scr-pasos:has(.scr-desk:not(.hidden)) .scr-side.left > * { pointer-events: auto; }
   .scr-top { position: absolute; top: 1.5vh; left: 1.5vw; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; max-width: 36vw; }
   .scr-top button { width: auto; padding: 0.4rem 0.7rem; font-size: clamp(11px, 1.6vmin, 15px); background: rgba(15,23,42,0.75); border: 1px solid #475569; }
   .scr-top button:hover { background: rgba(51,65,85,0.9); }
@@ -1836,7 +1841,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.63';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.64';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
