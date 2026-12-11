@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.55</title>
+<title>Amable PC v3.56</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1821,7 +1821,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.55';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.56';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -3616,15 +3616,22 @@ function initScreen() {
       }, 300);
     }
   };
-  const avPopClose = () => { clearTimeout(avPopT); avEnd(); $('sAvPop').classList.add('hidden'); $('sAvBtn').classList.remove('on'); };
+  const avPopClose = () => { clearTimeout(avPopT); avEnd(); $('sAvPop').classList.add('hidden'); $('sAvBtn').classList.remove('on'); avWatchOutside(false); };
   const avPopKeep = () => { clearTimeout(avPopT); avPopT = setTimeout(() => { if (avHeld) avPopKeep(); else avPopClose(); }, 8000); };
   $('sAv').value = Math.round(avVol * 100); $('sAvVal').textContent = Math.round(avVol * 100);
   $('sMus').value = scrVol; $('sMusVal').textContent = scrVol;
   $('sAvBtn').addEventListener('click', () => {
     if (!$('sAvPop').classList.contains('hidden')) return avPopClose();
-    $('sAvPop').classList.remove('hidden'); $('sAvBtn').classList.add('on'); avPopKeep();
+    $('sAvPop').classList.remove('hidden'); $('sAvBtn').classList.add('on'); avPopKeep(); avWatchOutside(true);
   });
-  $('sAv').addEventListener('pointerdown', () => { avHeld = true; avStart(); avPopKeep(); });
+  // OJO: en la ventana flotante los elementos viven en OTRO documento, así que «soltar» se escucha en el documento del propio regulador
+  $('sAv').addEventListener('pointerdown', e => {
+    avHeld = true; avStart(); avPopKeep();
+    const d = $('sAv').ownerDocument, up = () => { d.removeEventListener('pointerup', up, true); d.removeEventListener('pointercancel', up, true); avEnd(); };
+    d.addEventListener('pointerup', up, true); d.addEventListener('pointercancel', up, true);
+  });
+  $('sAv').addEventListener('change', avEnd); // al soltar el regulador, aunque no llegue el «pointerup»
+  $('sAv').addEventListener('blur', avEnd);
   $('sAv').addEventListener('input', () => {
     const n = Number($('sAv').value); avVol = n / 100; $('sAvVal').textContent = n; lsSet('pasos_pantalla_vol_av', n);
     if (avNode) avNode.gain.value = avVol;
@@ -3632,10 +3639,12 @@ function initScreen() {
     if (!avHeld) avEndT = setTimeout(avEnd, 700); // con el teclado: termina un momento después del último movimiento
   });
   $('sMus').addEventListener('input', () => { $('sVol').value = $('sMus').value; $('sVol').dispatchEvent(new Event('input')); avPopKeep(); });
-  const avRelease = () => { if (avHeld) avEnd(); };
-  document.addEventListener('pointerup', avRelease);
-  document.addEventListener('pointercancel', avRelease);
-  document.addEventListener('pointerdown', e => { if (!$('sAvPop').classList.contains('hidden') && !e.target.closest('#sAvPop, #sAvBtn')) avPopClose(); });
+  const avOutside = e => { if (!e.target.closest('#sAvPop, #sAvBtn')) avPopClose(); };
+  let avOutsideDoc = null;
+  const avWatchOutside = on => { // pulsar fuera cierra el desplegable (en el documento donde esté ahora: la página o la ventana flotante)
+    if (avOutsideDoc) { avOutsideDoc.removeEventListener('pointerdown', avOutside, true); avOutsideDoc = null; }
+    if (on) { avOutsideDoc = $('sAvBtn').ownerDocument; avOutsideDoc.addEventListener('pointerdown', avOutside, true); }
+  };
   $('sSpk').addEventListener('click', () => {
     if (scrYTReady && scrYT.isMuted() && scrVol === 0) { $('sVol').value = 60; $('sVol').dispatchEvent(new Event('input')); }
     else $('sSound').click();
