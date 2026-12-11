@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.57</title>
+<title>Amable PC v3.58</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1821,7 +1821,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.57';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.58';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -3208,9 +3208,9 @@ function scrNoLinkTick() {
 let scrDesk = null;
 function scrDeskTick() {
   const c = $('sDeskCnt'); if (!c || !scrDesk) return;
-  const sitting = scrDesk.mode !== 'stand', mins = Math.ceil(Math.max(0, scrDesk.end - Date.now()) / 60000);
-  // rueda dentada (icono de trazo) en lugar de «cambiar»: al tocarla sale el recuadro de minutos
-  c.innerHTML = (sitting ? 'Toca levantarse en ' : 'Toca sentarse en ') + mins + (mins === 1 ? ' minuto' : ' minutos') + ' <svg class="scr-gear" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-width="4" stroke-dasharray="3.2 2.8"/><circle cx="12" cy="12" r="5.2" stroke-width="2"/></svg>';
+  const sitting = scrDesk.mode !== 'stand', secs = Math.ceil(Math.max(0, scrDesk.end - Date.now()) / 1000);
+  // tiempo que falta en minutos y segundos (23:45), sin la palabra «minutos»; la rueda dentada abre el recuadro para cambiar los minutos
+  c.innerHTML = (sitting ? 'Toca levantarse en ' : 'Toca sentarse en ') + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + ' <svg class="scr-gear" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-width="4" stroke-dasharray="3.2 2.8"/><circle cx="12" cy="12" r="5.2" stroke-width="2"/></svg>';
 }
 // ← cierra el recuadro; si se ha cambiado el número, lo guarda (en el móvil, el tramo actual empieza de nuevo con ese tiempo)
 function scrDeskClose(save) {
