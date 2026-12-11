@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.58</title>
+<title>Amable PC v3.59</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -683,6 +683,9 @@
   .scr-desk.hidden { display: none; }
   .scr-desk .desk-btn { flex: none; padding: 2px 8px; border-radius: 10px; }
   .scr-desk .desk-btn svg { width: 60px; height: 45px; }
+  .pip .scr-desk { gap: 5px; }
+  .pip .scr-desk .desk-btn { padding: 2px 5px; }
+  .pip .scr-desk[data-n="3"] .desk-btn svg { width: 48px; height: 36px; } /* con la pelota caben tres iconos en la ventana flotante */
   /* el número de pasos y la palabra «pasos» en la misma línea: deja sitio a los muñecos */
   .scr-stepsrow { display: flex; justify-content: center; align-items: baseline; gap: 0.35em; }
   .scr-stepsrow .scr-label { margin: 0 !important; }
@@ -1258,7 +1261,7 @@
     <div class="row"><div><button class="btn-sky" id="deskYes">Sí, tengo</button></div><div><button class="btn-outline" id="deskNo">No tengo</button></div></div>
   </div>
   <div class="card hidden" id="deskCard">
-    <h2>🧍 Sentado / de pie</h2>
+    <h2 id="deskCardTitle">🧍 Sentado / de pie</h2>
     <div class="desk-toggle" id="deskToggle"></div>
   </div>
 
@@ -1304,9 +1307,10 @@
 
   <div class="card hidden" id="deskSetCard">
     <details open>
-    <summary>🔔 Avisos de sentado y de pie</summary>
+    <summary>🔔 Avisos de sentado, pelota y de pie</summary>
     <div class="desk-now" id="deskNow"></div>
-    <label class="check"><input type="checkbox" id="deskOn"> Avisarme para alternar sentado y de pie</label>
+    <label class="check"><input type="checkbox" id="deskHasBall"> Tengo una pelota para sentarme (fitball)</label>
+    <label class="check"><input type="checkbox" id="deskOn"> Avisarme para alternar sentado, pelota y de pie</label>
     <div class="desk-by" id="deskBy">
       <div class="desk-by-title">¿Cómo quieres que te avise?</div>
       <label class="check"><input type="radio" name="deskBy" id="deskByMin" value="min"> ⏱ Cada cierto tiempo</label>
@@ -1314,10 +1318,18 @@
         <div><label for="deskSit">Sentado (minutos)</label><input type="number" id="deskSit" min="5" max="180" inputmode="numeric"></div>
         <div><label for="deskStand">De pie (minutos)</label><input type="number" id="deskStand" min="5" max="180" inputmode="numeric"></div>
       </div>
+      <div class="row rmin" id="deskBallRow">
+        <div><label for="deskBall">En la pelota (minutos)</label><input type="number" id="deskBall" min="5" max="180" inputmode="numeric"></div>
+        <div></div>
+      </div>
       <label class="check"><input type="radio" name="deskBy" id="deskBySteps" value="steps"> 👣 Cada cierto número de pasos</label>
       <div class="row rsteps">
         <div><div class="hint" style="margin:0">De pie caminas hasta terminar tu bloque de pasos (se cambia en «Voz y celebración de bloques»).</div><input type="number" id="deskStepsN" class="hidden" min="500" max="20000" step="500" inputmode="numeric"></div>
         <div><label for="deskSit2">Después, sentado (minutos)</label><input type="number" id="deskSit2" min="5" max="180" inputmode="numeric"></div>
+      </div>
+      <div class="row rsteps" id="deskBallRow2">
+        <div><label for="deskBall2">Después, en la pelota (minutos)</label><input type="number" id="deskBall2" min="5" max="180" inputmode="numeric"></div>
+        <div></div>
       </div>
       <div class="hint">Con los pasos, al terminar cada bloque de pasos estando de pie te aviso para sentarte, y pasados los minutos de descanso, para volver a caminar. Al elegir pasos se desactiva el tiempo de pie, y al elegir tiempo se desactivan los pasos.</div>
     </div>
@@ -1821,7 +1833,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.58';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.59';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -2928,9 +2940,9 @@ function castCommand(m) {
         save(); renderSalud();
       }
       break;
-    case 'deskSit': case 'deskStand': if (desk().has) deskSetMode(m.c === 'deskSit' ? 'sit' : 'stand'); break;
-    case 'deskMin': { // minutos de sentado o de pie, cambiados desde la ventana del PC: el tramo actual empieza de nuevo con ese tiempo
-      const D = desk(), k = m.k === 'stand' ? 'stand' : 'sit', v = Math.round(Number(m.min));
+    case 'deskSit': case 'deskBall': case 'deskStand': if (desk().has) deskSetMode(m.c === 'deskSit' ? 'sit' : m.c === 'deskBall' ? 'ball' : 'stand'); break;
+    case 'deskMin': { // minutos de sentado, de pelota o de pie, cambiados desde la ventana del PC: el tramo actual empieza de nuevo con ese tiempo
+      const D = desk(), k = m.k === 'stand' ? 'stand' : m.k === 'ball' ? 'ball' : 'sit', v = Math.round(Number(m.min));
       if (D.has === true && v >= 5 && v <= 180) { D[k] = v; if (D.mode === k && D.by !== 'steps') D.next = 0; save(); deskTick(); deskRender(); setTimeout(sendState, 80); }
       break; }
     case 'taskDone': {
@@ -2950,7 +2962,7 @@ function sendState() {
   const b = batteryInfo();
   castSend({ t: 'state', steps: d.steps, goal: db.settings.goal, kcal: st.kcal, mins: st.mins, block: db.alerts.block, running, video: M.id, pos: M.pos,
     battery: b ? b.level : -1, charging: b ? b.charging : false, mplay: !!(musicPlaying() && !celYT), vista: vistaState(), bloque: bloqueState(), salud: saludState(), ver: VERSION, dev: DEV_ID, quiet: isQuiet(), qbtn: !!db.settings.quiet, gp: gpLocal(),
-    desk: desk().has ? { mode: desk().mode, music: desk().music, on: desk().on, by: desk().by, sit: desk().sit, stand: desk().stand, left: desk().next ? Math.max(0, desk().next - Date.now()) : 0 } : null,
+    desk: desk().has ? { mode: desk().mode, music: desk().music, on: desk().on, by: desk().by, sit: desk().sit, hasBall: desk().hasBall, ball: desk().ball, stand: desk().stand, left: desk().next ? Math.max(0, desk().next - Date.now()) : 0 } : null,
     focus: focusOn() ? { task: db.settings.focus.task || '', left: Math.max(0, db.settings.focus.until - Date.now()), min: db.settings.focus.min, every: db.settings.focus.every || 0 } : null });
 }
 function saludState() {
@@ -3208,23 +3220,24 @@ function scrNoLinkTick() {
 let scrDesk = null;
 function scrDeskTick() {
   const c = $('sDeskCnt'); if (!c || !scrDesk) return;
-  const sitting = scrDesk.mode !== 'stand', secs = Math.ceil(Math.max(0, scrDesk.end - Date.now()) / 1000);
+  const md = scrDesk.mode, secs = Math.ceil(Math.max(0, scrDesk.end - Date.now()) / 1000);
   // tiempo que falta en minutos y segundos (23:45), sin la palabra «minutos»; la rueda dentada abre el recuadro para cambiar los minutos
-  c.innerHTML = (sitting ? 'Toca levantarse en ' : 'Toca sentarse en ') + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + ' <svg class="scr-gear" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-width="4" stroke-dasharray="3.2 2.8"/><circle cx="12" cy="12" r="5.2" stroke-width="2"/></svg>';
+  // sentado → pelota → de pie → sentado
+  c.innerHTML = (md === 'sit' && scrDesk.hasBall ? 'Toca pasar a la pelota en ' : md !== 'stand' ? 'Toca levantarse en ' : 'Toca sentarse en ') + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + ' <svg class="scr-gear" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-width="4" stroke-dasharray="3.2 2.8"/><circle cx="12" cy="12" r="5.2" stroke-width="2"/></svg>';
 }
 // ← cierra el recuadro; si se ha cambiado el número, lo guarda (en el móvil, el tramo actual empieza de nuevo con ese tiempo)
 function scrDeskClose(save) {
   const p = $('sDeskPanel'); if (p.classList.contains('hidden')) return;
   p.classList.add('hidden'); $('sDeskCnt').classList.remove('hidden');
   if (!save || !scrDesk) return;
-  const inp = $('sDeskIn'), v = Math.round(Number(inp.value)), k = inp.dataset.mode === 'stand' ? 'stand' : 'sit', cur = k === 'stand' ? scrDesk.stand : scrDesk.sit;
+  const inp = $('sDeskIn'), v = Math.round(Number(inp.value)), k = inp.dataset.mode === 'stand' ? 'stand' : inp.dataset.mode === 'ball' ? 'ball' : 'sit', cur = scrDesk[k];
   if (v >= 5 && v <= 180 && v !== cur && scrLink && scrLink.open) scrLink.send({ t: 'cmd', c: 'deskMin', k, min: v });
 }
 function scrDeskInit() {
   $('sDeskCnt').addEventListener('click', () => {
     if (!scrDesk) return;
-    const inp = $('sDeskIn'), sitting = scrDesk.mode !== 'stand';
-    inp.value = sitting ? scrDesk.sit : scrDesk.stand; inp.dataset.mode = sitting ? 'sit' : 'stand';
+    const inp = $('sDeskIn'), k = scrDesk.mode === 'stand' ? 'stand' : scrDesk.mode === 'ball' ? 'ball' : 'sit';
+    inp.value = scrDesk[k]; inp.dataset.mode = k;
     $('sDeskCnt').classList.add('hidden'); $('sDeskPanel').classList.remove('hidden');
   });
   $('sDeskX').addEventListener('click', () => scrDeskClose(true));
@@ -3419,7 +3432,8 @@ function scrData(m) {
     { // iconos sentado / de pie (solo si tiene mesa elevadora): el activo en verde, el otro en rojo
       const sd = $('sDesk');
       if (sd) {
-        if (!sd.firstChild) sd.innerHTML = deskToggleHtml(false, true);
+        const nb = m.desk && m.desk.hasBall ? '3' : '2';
+        if (!sd.firstChild || sd.dataset.n !== nb) { sd.dataset.n = nb; sd.innerHTML = deskToggleHtml(false, true, nb === '3'); } // con pelota: tres iconos
         sd.classList.toggle('hidden', !m.desk);
         if (m.desk) deskToggleMark(sd, m.desk.mode);
       }
@@ -3427,7 +3441,7 @@ function scrData(m) {
     { // ventana flotante: en lugar del bloque, la cuenta atrás hasta levantarse (o sentarse) y los minutos del tramo
       // por tiempo: siempre; por pasos: solo mientras estás sentado (de pie el tramo acaba con los pasos, no con el reloj)
       const dk = m.desk && m.desk.on !== false && (m.desk.by !== 'steps' || (m.desk.mode !== 'stand' && m.desk.left > 0)) ? m.desk : null;
-      scrDesk = dk ? { mode: dk.mode, end: Date.now() + (dk.left || 0), sit: dk.sit, stand: dk.stand } : null;
+      scrDesk = dk ? { mode: dk.mode, end: Date.now() + (dk.left || 0), sit: dk.sit, hasBall: !!dk.hasBall, ball: dk.ball || 20, stand: dk.stand } : null;
       $('sBlockTxt').parentElement.classList.toggle('has-cnt', !!dk);
       $('sDeskCnt').classList.toggle('hidden', !dk || !$('sDeskPanel').classList.contains('hidden')); // con el recuadro abierto, el botón se queda escondido
       scrDeskTick();
@@ -4321,9 +4335,9 @@ function authInit() {
 function homeStepsRender() {
   if (!$('homeSteps')) return;
   const D = desk();
-  const h3 = document.querySelector('.home-btn.pasos h3'); if (h3) h3.textContent = D.has === true ? 'Pasos en mesa elevadora' : 'Pasos en tu jornada';
+  const h3 = document.querySelector('.home-btn.pasos h3'); if (h3) h3.textContent = D.has === true ? 'Mesa elevadora y pelota' : 'Pasos en tu jornada';
   if (!$('app').classList.contains('hidden')) navbarSet('app'); // si cambia la respuesta de la mesa elevadora
-  $('homeSteps').textContent = fmt(today().steps) + ' pasos hoy' + (D.has === true ? (D.mode === 'stand' ? ' - de pie' : ' - sentado') : '') + restStatus();
+  $('homeSteps').textContent = fmt(today().steps) + ' pasos hoy' + (D.has === true ? (D.mode === 'stand' ? ' - de pie' : D.mode === 'ball' ? ' - en la pelota' : ' - sentado') : '') + restStatus();
 }
 function renderHome() {
   homeVistaRender();
@@ -4451,7 +4465,7 @@ function vistaStop() {
 function vistaIsMove() {
   const V = db.vista;
   // con mesa elevadora y sentado, la pausa que toca es siempre la de visión panorámica (de pie ya te estás moviendo)
-  if (!vForceMove && desk().has === true && desk().mode === 'sit') return false;
+  if (!vForceMove && desk().has === true && desk().mode !== 'stand') return false;
   // la pausa de movimiento solo se pide si llevas al menos «walkRest» minutos sentado (sin dar pasos ni estar de pie)
   if (V.walkRest > 0 && V.lastWalkEnd && Date.now() - V.lastWalkEnd < V.walkRest * 60000) return false;
   if (vForceMove) return true; // al terminar el modo concentración
@@ -4462,7 +4476,7 @@ function vistaIsMove() {
 // ¿La próxima pausa será de movimiento? (misma regla que vistaIsMove, mirada en el momento en que toque)
 function vistaNextIsMove() {
   const V = db.vista; if (!V.moveOn || !V.lastMove) return false;
-  if (desk().has === true && desk().mode === 'sit') return false; // misma regla que vistaIsMove: sentado en la mesa, visión panorámica
+  if (desk().has === true && desk().mode !== 'stand') return false; // misma regla que vistaIsMove: sentado en la mesa, visión panorámica
   const at = V.active && V.nextAt > Date.now() ? V.nextAt : Date.now();
   if (V.walkRest > 0 && V.lastWalkEnd && at - V.lastWalkEnd < V.walkRest * 60000) return false;
   return at - V.lastMove >= (V.moveEvery - 1) * 60000;
@@ -4749,23 +4763,26 @@ function walkSchedRender() {
 function walkExpected() { const m = nowMin(); return Math.round((db.settings.goal || 8000) * Math.min(1, Math.max(0, (m - 540) / 540))); }
 
 // ---------- Mesa elevadora: sentado / de pie (con mesa) o pausas para caminar (sin mesa) ----------
-const DESK_DEF = { has: null, on: true, sit: 30, stand: 30, mode: 'sit', next: 0, music: true, by: 'min', steps: 2000, base: null };
+const DESK_DEF = { has: null, hasBall: false, on: true, sit: 30, ball: 20, stand: 30, mode: 'sit', next: 0, music: true, by: 'min', steps: 2000, base: null };
 // Siempre el MISMO objeto (antes cada llamada creaba una copia nueva y un cambio hecho en la copia vieja se perdía: no pasaba a sentado y repetía el aviso)
 const desk = () => {
-  const cur = db.settings.desk;
-  if (cur && Object.keys(DESK_DEF).every(k => k in cur)) return cur;
-  return (db.settings.desk = { ...DESK_DEF, ...(cur || {}) });
+  let cur = db.settings.desk;
+  if (!(cur && Object.keys(DESK_DEF).every(k => k in cur))) cur = db.settings.desk = { ...DESK_DEF, ...(cur || {}) };
+  if (!cur.hasBall && cur.mode === 'ball') cur.mode = 'sit'; // sin pelota no existe esa postura
+  return cur;
 };
 // ---- Iconos sentado / de pie (perfil, esquemáticos) ----
 const DESK_SVG = {
   sit: '<svg viewBox="0 0 72 52" aria-hidden="true"><path d="M6 18V36H24M15 36V46M9 46H21"/><circle cx="16" cy="10" r="4.5"/><path d="M15 16L13 34H31V46H37M15 19L23 27H38"/><path d="M30 30H68M66 30V46M38 27H50"/><rect x="52" y="10" width="14" height="11" rx="1.5"/><path d="M59 21V30"/></svg>',
+  // sentado en una pelota de pilates (fitball): la pelota ocupa el sitio de la silla
+  ball: '<svg viewBox="0 0 72 52" aria-hidden="true"><circle cx="19" cy="42" r="9.5"/><path class="soft" d="M12 40A7 7 0 0 1 17 35"/><circle cx="20" cy="9" r="4.5"/><path d="M20 15L19 32H34V46H40M20 18L28 26H40"/><path d="M30 30H68M66 30V46M38 27H50"/><rect x="52" y="10" width="14" height="11" rx="1.5"/><path d="M59 21V30"/></svg>',
   stand: '<svg viewBox="0 0 72 52" aria-hidden="true"><path class="soft" d="M4 26V38H14M9 38V46M5 46H13"/><circle cx="30" cy="8" r="4.5"/><path d="M30 14V30L37 46H41M30 30L23 40L24 46M30 17L38 24H49"/><path d="M44 26H70M68 26V46M44 23H54"/><rect x="56" y="6" width="14" height="11" rx="1.5"/><path d="M63 17V26"/></svg>'
 };
 // cmd = true → botones para la pantalla del PC (mandan la orden al móvil); si no, botones del móvil
-function deskToggleHtml(labels, cmd) {
-  return ['sit', 'stand'].map(k => {
-    const name = k === 'sit' ? 'Sentado' : 'De pie';
-    return `<button class="desk-btn" data-desk="${k}"${cmd ? ` data-cmd="${k === 'sit' ? 'deskSit' : 'deskStand'}"` : ''} aria-label="${name}" title="${name}">${DESK_SVG[k]}${labels ? `<span>${name}</span>` : ''}</button>`;
+function deskToggleHtml(labels, cmd, hasBall) {
+  return (hasBall ? ['sit', 'ball', 'stand'] : ['sit', 'stand']).map(k => { // sentado → pelota → de pie (la pelota solo si la tienes)
+    const name = k === 'sit' ? 'Sentado' : k === 'ball' ? 'En la pelota' : 'De pie';
+    return `<button class="desk-btn" data-desk="${k}"${cmd ? ` data-cmd="${k === 'sit' ? 'deskSit' : k === 'ball' ? 'deskBall' : 'deskStand'}"` : ''} aria-label="${name}" title="${name}">${DESK_SVG[k]}${labels ? `<span>${name}</span>` : ''}</button>`;
   }).join('');
 }
 function deskToggleMark(root, mode) {
@@ -4781,7 +4798,7 @@ function deskSetMode(mode) {
   if (d.mode === mode) { deskRender(); return; }
   d.mode = mode;
   if (d.by === 'steps' && mode === 'stand') { d.next = 0; d.base = Math.round(today().steps); }
-  else { d.next = Date.now() + (mode === 'sit' ? d.sit : d.stand) * 60000; d.base = null; }
+  else { d.next = Date.now() + d[mode] * 60000; d.base = null; }
   save(); deskMusic(mode); setTimeout(sendState, 80); deskRender();
 }
 // Música con la mesa: de pie suena; al sentarte se para (la de este móvil y, por el estado, la de la pantalla del PC)
@@ -4806,10 +4823,18 @@ function deskRender() {
   $('deskMusicLbl').classList.toggle('hidden', D.has !== true);
   $('walkCard').classList.toggle('hidden', D.has !== false);
   if (D.has === true) {
-    const left = D.next ? Math.max(0, Math.ceil((D.next - Date.now()) / 60000)) : (D.mode === 'sit' ? D.sit : D.stand);
+    const left = D.next ? Math.max(0, Math.ceil((D.next - Date.now()) / 60000)) : D[D.mode];
     const si = deskStandInfo(Math.round(today().steps)), stepsLeft = si.left;
+    $('deskHasBall').checked = !!D.hasBall;
+    ['deskBallRow', 'deskBallRow2'].forEach(id => $(id).classList.toggle('hidden', !D.hasBall)); // los minutos de la pelota solo si tienes pelota
+    $('deskCardTitle').textContent = D.hasBall ? '🧍 Sentado / pelota / de pie' : '🧍 Sentado / de pie';
+    if ($('deskToggle').dataset.n !== (D.hasBall ? '3' : '2')) { // aparece o desaparece el icono de la pelota
+      $('deskToggle').dataset.n = D.hasBall ? '3' : '2';
+      $('deskToggle').innerHTML = deskToggleHtml(true, false, D.hasBall);
+      $('deskToggle').querySelectorAll('.desk-btn').forEach(b => b.addEventListener('click', () => deskSetMode(b.dataset.desk)));
+    }
     deskToggleMark($('deskToggle'), D.mode);
-    $('deskNow').innerHTML = (D.mode === 'stand' ? '🧍 Ahora: de pie' : '🪑 Ahora: sentado') + (!D.on ? '<small>Avisos de cambio desactivados</small>'
+    $('deskNow').innerHTML = (D.mode === 'stand' ? '🧍 Ahora: de pie' : D.mode === 'ball' ? '🟠 Ahora: sentado en la pelota' : '🪑 Ahora: sentado') + (!D.on ? '<small>Avisos de cambio desactivados</small>'
       : D.by === 'steps' && D.mode === 'stand' ? `<small>Bloque de pasos: llevas ${fmt(si.done)} de ${fmt(si.n)}; te faltan ${fmt(stepsLeft)} para terminarlo y sentarte</small>`
       : `<small>Te aviso para cambiar en ${left} min</small>`);
     $('deskBy').classList.toggle('off-min', D.by === 'steps');
@@ -4836,35 +4861,35 @@ function deskTick() {
     text = `Has terminado el bloque de ${fmt(si.target)} pasos. Siéntate y descansa ${D.sit} minutos.`;
   } else {
     if (busy) { deskRender(); return; }
-    if (!D.next) { D.next = now + (D.mode === 'sit' ? D.sit : D.stand) * 60000; save(); deskRender(); return; }
+    if (!D.next) { D.next = now + D[D.mode] * 60000; save(); deskRender(); return; }
     if (now < D.next) { deskRender(); return; }
-    D.mode = D.mode === 'sit' ? 'stand' : 'sit';
+    D.mode = D.mode === 'sit' ? (D.hasBall ? 'ball' : 'stand') : D.mode === 'ball' ? 'stand' : 'sit'; // sentado → pelota (si la tienes) → de pie → sentado
     if (byS && D.mode === 'stand') { D.next = 0; D.base = steps; text = `Ya has descansado. Ponte de pie y camina hasta terminar el siguiente bloque de pasos.`; }
-    else { D.next = now + (D.mode === 'sit' ? D.sit : D.stand) * 60000; D.base = null; }
+    else { D.next = now + D[D.mode] * 60000; D.base = null; }
     save();
   }
   deskMusic(D.mode); setTimeout(sendState, 80);
-  if (!text) text = D.mode === 'stand' ? 'Hora de ponerte de pie: sube la mesa y camina un poco mientras trabajas.' : 'Hora de sentarte: baja la mesa y descansa las piernas.';
+  if (!text) text = D.mode === 'stand' ? 'Hora de ponerte de pie: sube la mesa y camina un poco mientras trabajas.' : D.mode === 'ball' ? 'Hora de sentarte en la pelota: baja la mesa a la altura de la pelota y mueve un poco la cadera.' : 'Hora de sentarte: baja la mesa y descansa las piernas.';
   chime(); setTimeout(() => speak(text), 900);
-  castSend({ t: 'toast', text: (D.mode === 'stand' ? '🧍 ' : '🪑 ') + text });
+  castSend({ t: 'toast', text: (D.mode === 'stand' ? '🧍 ' : D.mode === 'ball' ? '🟠 ' : '🪑 ') + text });
   deskRender();
 }
 function deskBind() {
   if (!$('deskAsk')) return;
   const D = desk();
   $('deskOn').checked = D.on; $('deskSit').value = D.sit; $('deskStand').value = D.stand;
-  $('deskSit2').value = D.sit; $('deskStepsN').value = D.steps;
+  $('deskSit2').value = D.sit; $('deskStepsN').value = D.steps; $('deskBall').value = D.ball; $('deskBall2').value = D.ball;
   $('deskByMin').checked = D.by !== 'steps'; $('deskBySteps').checked = D.by === 'steps';
   const setBy = () => {
     const d = desk(), steps = $('deskBySteps').checked;
     d.by = steps ? 'steps' : 'min'; d.next = 0; d.base = null;
-    $('deskSit').disabled = $('deskStand').disabled = steps;
-    $('deskStepsN').disabled = $('deskSit2').disabled = !steps;
+    $('deskSit').disabled = $('deskStand').disabled = $('deskBall').disabled = steps;
+    $('deskStepsN').disabled = $('deskSit2').disabled = $('deskBall2').disabled = !steps;
     save(); deskTick(); deskRender();
   };
   $('deskByMin').addEventListener('change', setBy); $('deskBySteps').addEventListener('change', setBy);
-  $('deskSit').disabled = $('deskStand').disabled = D.by === 'steps';
-  $('deskStepsN').disabled = $('deskSit2').disabled = D.by !== 'steps';
+  $('deskSit').disabled = $('deskStand').disabled = $('deskBall').disabled = D.by === 'steps';
+  $('deskStepsN').disabled = $('deskSit2').disabled = $('deskBall2').disabled = D.by !== 'steps';
   $('deskStepsN').addEventListener('change', () => {
     const v = Math.round(Number($('deskStepsN').value)), d = desk();
     if (v >= 500 && v <= 20000) { d.steps = v; d.base = null; save(); deskTick(); deskRender(); } else $('deskStepsN').value = d.steps;
@@ -4877,14 +4902,21 @@ function deskBind() {
     const v = Math.round(Number($(id).value)), d = desk();
     if (v >= 5 && v <= 180) { d[key] = v; d.next = 0; save(); deskTick(); } else $(id).value = d[key];
   });
-  n('deskSit', 'sit'); n('deskStand', 'stand');
+  n('deskSit', 'sit'); n('deskStand', 'stand'); n('deskBall', 'ball');
+  $('deskBall').addEventListener('change', () => { $('deskBall2').value = desk().ball; });
+  $('deskBall2').addEventListener('change', () => {
+    const v = Math.round(Number($('deskBall2').value)), d = desk();
+    if (v >= 5 && v <= 180) { d.ball = v; $('deskBall').value = v; d.next = 0; save(); deskTick(); } else $('deskBall2').value = d.ball;
+  });
   $('deskSit2').addEventListener('change', () => {
     const v = Math.round(Number($('deskSit2').value)), d = desk();
     if (v >= 5 && v <= 180) { d.sit = v; $('deskSit').value = v; d.next = 0; save(); deskTick(); } else $('deskSit2').value = d.sit;
   });
   $('deskSit').addEventListener('change', () => { $('deskSit2').value = desk().sit; });
-  $('deskToggle').innerHTML = deskToggleHtml(true, false);
-  $('deskToggle').querySelectorAll('.desk-btn').forEach(b => b.addEventListener('click', () => deskSetMode(b.dataset.desk)));
+  $('deskHasBall').addEventListener('change', () => { // «tengo pelota»: se añade (o se quita) esa postura en todo: móvil, pantalla del PC y avisos
+    const d = desk(); d.hasBall = $('deskHasBall').checked; if (!d.hasBall && d.mode === 'ball') d.mode = 'sit';
+    d.next = 0; save(); deskTick(); deskRender(); setTimeout(sendState, 80);
+  });
   $('deskMusic').checked = D.music;
   $('deskMusic').addEventListener('change', () => { desk().music = $('deskMusic').checked; save(); setTimeout(sendState, 80); });
   deskRender();
@@ -5227,7 +5259,7 @@ function stillTick() {
   const gap = now - stillMoveAt, need = (A.stillSec || 60) * 1000;
   if (gap < need) return;
   // en modo sentado (mesa elevadora) no se recomienda caminar
-  const ok = stillRun >= 30 && gap < need + 90000 && !isQuiet() && !vBreakEnd && !vAlerting && !(A.rest && A.rest.until > now) && !(D.has && D.mode === 'sit');
+  const ok = stillRun >= 30 && gap < need + 90000 && !isQuiet() && !vBreakEnd && !vAlerting && !(A.rest && A.rest.until > now) && !(D.has && D.mode !== 'stand');
   if (ok) {
     speak('Recuerda seguir caminando.', null, true);
     castSend({ t: 'toast', text: '🚶 Recuerda seguir caminando' });
