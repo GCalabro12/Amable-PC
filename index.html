@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.53</title>
+<title>Amable PC v3.54</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -307,10 +307,14 @@
   .scr-av-btn { flex: none; width: 22px; height: 22px; padding: 3px; border-radius: 7px; background: rgba(15,23,42,0.75); border: 1px solid #475569; color: #e2e8f0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .scr-av-btn svg { width: 100%; height: 100%; }
   .scr-av-btn:hover, .scr-av-btn.on { background: #334155; color: #facc15; border-color: #facc15; }
-  .scr-av-pop { position: absolute; left: 28px; top: 0; z-index: 6; display: flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 10px; background: #0f172a; border: 1px solid #facc15; color: #facc15; font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.5); }
+  .scr-pasos .scr-side.left { z-index: 8; } /* por encima de los botones de la derecha (altavoz y pantalla) */
+  .scr-side.left .scr-vslider { display: none; } /* el regulador de la música va dentro del desplegable de la campana */
+  .scr-av-pop { position: absolute; left: 28px; top: 0; z-index: 9; display: flex; flex-direction: column; gap: 8px; width: 210px; box-sizing: border-box; padding: 7px 10px; border-radius: 10px; background: #0f172a; border: 1px solid #facc15; color: #facc15; font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.5); }
   .scr-av-pop.hidden { display: none; }
-  .scr-av-pop input[type="range"] { width: 90px; flex: none; accent-color: #facc15; }
-  .scr-av-pop b { min-width: 24px; text-align: right; color: #fff; }
+  .scr-av-row { display: flex; flex-direction: column; gap: 3px; }
+  .scr-av-row > div { display: flex; align-items: center; gap: 8px; }
+  .scr-av-pop input[type="range"] { flex: 1 1 0; min-width: 0; width: auto; margin: 0; accent-color: #facc15; }
+  .scr-av-pop b { flex: none; min-width: 28px; text-align: right; color: #facc15; font-size: 14px; }
   @keyframes eyePulse { 50% { opacity: 0.55; transform: scale(1.04); } }
   @keyframes eyeFade { 50% { opacity: 0.55; } }
   /* Ventana grande: la misma columna, a la derecha, dejando ver el vídeo */
@@ -1723,7 +1727,7 @@
       <div class="scr-side left">
         <button class="scr-av-btn" id="sAvBtn" type="button" aria-label="Volumen de los avisos y las voces" title="Volumen de avisos y voces"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg></button>
         <input type="range" class="scr-vslider" id="sVol2" min="0" max="100" step="1" aria-label="Volumen de la música del vídeo" title="Volumen de la música">
-        <div class="scr-av-pop hidden" id="sAvPop"><span>Avisos y voces</span><input type="range" id="sAv" min="0" max="100" step="1" aria-label="Volumen de los avisos y las voces"><b id="sAvVal">100</b></div>
+        <div class="scr-av-pop hidden" id="sAvPop"><div class="scr-av-row"><span>Volumen avisos</span><div><input type="range" id="sAv" min="0" max="100" step="1" aria-label="Volumen de los avisos y las voces"><b id="sAvVal">100</b></div></div><div class="scr-av-row"><span>Volumen música</span><div><input type="range" id="sMus" min="0" max="100" step="1" aria-label="Volumen de la música del vídeo"><b id="sMusVal">60</b></div></div></div>
       </div>
       <div class="scr-side right">
         <button class="scr-ico" id="sSpk" aria-label="Activar o silenciar el sonido del vídeo" title="Sonido del vídeo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -1817,7 +1821,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.53';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.54';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -3579,21 +3583,58 @@ function initScreen() {
   $('sVol').value = scrVol; $('sVolVal').textContent = scrVol; $('sVol2').value = scrVol;
   $('sVol2').addEventListener('input', () => { $('sVol').value = $('sVol2').value; $('sVol').dispatchEvent(new Event('input')); });
   // Volumen aparte de los avisos y las voces (campana): desplegable que se cierra solo; al soltar suena una campanita de prueba
-  let avPopT = null;
-  const avPopClose = () => { clearTimeout(avPopT); $('sAvPop').classList.add('hidden'); $('sAvBtn').classList.remove('on'); };
-  const avPopKeep = () => { clearTimeout(avPopT); avPopT = setTimeout(avPopClose, 6000); };
+  let avPopT = null, avHeld = false, avActive = false, avEndT = null, avMusicPaused = false, avTalking = false;
+  // Al mover el volumen de avisos: la música se para y se repite la palabra «avisos» sin cortes, para regularlo oyéndolo
+  const avTalk = () => {
+    if (!avActive || avTalking || !('speechSynthesis' in window)) return;
+    avTalking = true;
+    const W = speechWin(), u = new W.SpeechSynthesisUtterance('avisos');
+    u.lang = 'es-ES'; u.volume = avVol;
+    const v = pickVoice(W); if (v) u.voice = v;
+    const next = () => { avTalking = false; if (avActive) setTimeout(avTalk, 60); };
+    u.onend = next; u.onerror = next;
+    W.speechSynthesis.speak(u);
+  };
+  const avStart = () => {
+    clearTimeout(avEndT);
+    if (!avActive) {
+      avActive = true;
+      try { if (scrYTReady && [YT.PlayerState.PLAYING, YT.PlayerState.BUFFERING].includes(scrYT.getPlayerState())) { avMusicPaused = true; scrYT.pauseVideo(); } } catch (e) {}
+    }
+    avTalk();
+  };
+  const avEnd = () => {
+    clearTimeout(avEndT); avHeld = false;
+    if (!avActive) return;
+    avActive = false; avTalking = false;
+    try { speechWin().speechSynthesis.cancel(); } catch (e) {}
+    if (avMusicPaused) {
+      avMusicPaused = false;
+      setTimeout(() => {
+        try { if (!scrBreakHold && !scrDeskHold && !scrQuietHold && !$('scrVideoBox').classList.contains('off')) scrYT.playVideo(); } catch (e) {}
+        setTimeout(scrCheckPlaying, 500);
+      }, 300);
+    }
+  };
+  const avPopClose = () => { clearTimeout(avPopT); avEnd(); $('sAvPop').classList.add('hidden'); $('sAvBtn').classList.remove('on'); };
+  const avPopKeep = () => { clearTimeout(avPopT); avPopT = setTimeout(() => { if (avHeld) avPopKeep(); else avPopClose(); }, 8000); };
   $('sAv').value = Math.round(avVol * 100); $('sAvVal').textContent = Math.round(avVol * 100);
+  $('sMus').value = scrVol; $('sMusVal').textContent = scrVol;
   $('sAvBtn').addEventListener('click', () => {
-    const open = $('sAvPop').classList.contains('hidden');
-    if (!open) return avPopClose();
+    if (!$('sAvPop').classList.contains('hidden')) return avPopClose();
     $('sAvPop').classList.remove('hidden'); $('sAvBtn').classList.add('on'); avPopKeep();
   });
+  $('sAv').addEventListener('pointerdown', () => { avHeld = true; avStart(); avPopKeep(); });
   $('sAv').addEventListener('input', () => {
     const n = Number($('sAv').value); avVol = n / 100; $('sAvVal').textContent = n; lsSet('pasos_pantalla_vol_av', n);
     if (avNode) avNode.gain.value = avVol;
-    avPopKeep();
+    avStart(); avPopKeep();
+    if (!avHeld) avEndT = setTimeout(avEnd, 700); // con el teclado: termina un momento después del último movimiento
   });
-  $('sAv').addEventListener('change', () => { const c = audio(); if (c) SOUNDS.campana(c.currentTime + 0.02); });
+  $('sMus').addEventListener('input', () => { $('sVol').value = $('sMus').value; $('sVol').dispatchEvent(new Event('input')); avPopKeep(); });
+  const avRelease = () => { if (avHeld) avEnd(); };
+  document.addEventListener('pointerup', avRelease);
+  document.addEventListener('pointercancel', avRelease);
   document.addEventListener('pointerdown', e => { if (!$('sAvPop').classList.contains('hidden') && !e.target.closest('#sAvPop, #sAvBtn')) avPopClose(); });
   $('sSpk').addEventListener('click', () => {
     if (scrYTReady && scrYT.isMuted() && scrVol === 0) { $('sVol').value = 60; $('sVol').dispatchEvent(new Event('input')); }
@@ -3607,7 +3648,7 @@ function initScreen() {
   setTimeout(scrSoundLabel, 1500);
   $('sVol').addEventListener('input', () => {
     scrVol = Number($('sVol').value);
-    $('sVol2').value = scrVol;
+    $('sVol2').value = scrVol; $('sMus').value = scrVol; $('sMusVal').textContent = scrVol;
     $('sVolVal').textContent = scrVol;
     lsSet('pasos_pantalla_vol', scrVol);
     if (!scrYTReady) return;
