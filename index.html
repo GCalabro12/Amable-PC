@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.60</title>
+<title>Amable PC v3.61</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1322,6 +1322,7 @@
         <div><label for="deskBall">En la pelota (minutos)</label><input type="number" id="deskBall" min="5" max="180" inputmode="numeric"></div>
         <div></div>
       </div>
+      <label class="check" id="deskBallTipsRow"><input type="checkbox" id="deskBallTips"> En la pelota, recordarme moverme: 4 avisos repartidos en el tiempo (con 20 min, cada 4 min)</label>
       <label class="check"><input type="radio" name="deskBy" id="deskBySteps" value="steps"> 👣 Cada cierto número de pasos</label>
       <div class="row rsteps">
         <div><div class="hint" style="margin:0">De pie caminas hasta terminar tu bloque de pasos (se cambia en «Voz y celebración de bloques»).</div><input type="number" id="deskStepsN" class="hidden" min="500" max="20000" step="500" inputmode="numeric"></div>
@@ -1833,7 +1834,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.60';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.61';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4763,7 +4764,7 @@ function walkSchedRender() {
 function walkExpected() { const m = nowMin(); return Math.round((db.settings.goal || 8000) * Math.min(1, Math.max(0, (m - 540) / 540))); }
 
 // ---------- Mesa elevadora: sentado / de pie (con mesa) o pausas para caminar (sin mesa) ----------
-const DESK_DEF = { has: null, hasBall: false, on: true, sit: 30, ball: 20, stand: 30, mode: 'sit', next: 0, music: true, by: 'min', steps: 2000, base: null };
+const DESK_DEF = { has: null, hasBall: false, ballTips: true, on: true, sit: 30, ball: 20, stand: 30, mode: 'sit', next: 0, music: true, by: 'min', steps: 2000, base: null };
 // Siempre el MISMO objeto (antes cada llamada creaba una copia nueva y un cambio hecho en la copia vieja se perdía: no pasaba a sentado y repetía el aviso)
 const desk = () => {
   let cur = db.settings.desk;
@@ -4826,7 +4827,8 @@ function deskRender() {
     const left = D.next ? Math.max(0, Math.ceil((D.next - Date.now()) / 60000)) : D[D.mode];
     const si = deskStandInfo(Math.round(today().steps)), stepsLeft = si.left;
     $('deskHasBall').checked = !!D.hasBall;
-    ['deskBallRow', 'deskBallRow2'].forEach(id => $(id).classList.toggle('hidden', !D.hasBall)); // los minutos de la pelota solo si tienes pelota
+    $('deskBallTips').checked = !!D.ballTips;
+    ['deskBallRow', 'deskBallRow2', 'deskBallTipsRow'].forEach(id => $(id).classList.toggle('hidden', !D.hasBall)); // los minutos de la pelota solo si tienes pelota
     $('deskCardTitle').textContent = D.hasBall ? '🧍 Sentado / pelota / de pie' : '🧍 Sentado / de pie';
     if ($('deskToggle').dataset.n !== (D.hasBall ? '3' : '2')) { // aparece o desaparece el icono de la pelota
       $('deskToggle').dataset.n = D.hasBall ? '3' : '2';
@@ -4844,8 +4846,32 @@ function deskRender() {
     $('walkPlan').innerHTML = `Tu meta: ${fmt(goal)} pasos al día` + (exp > 0 ? `<small>Para ir al día deberías llevar unos ${fmt(exp)}; llevas ${fmt(steps)}.${steps < exp ? ' Te faltan ' + fmt(exp - steps) + '.' : ' ¡Vas bien!'}</small>` : '<small>A partir de las 9:00 te digo cuántos pasos llevar para ir al día.</small>');
   }
 }
+// Sentado en la pelota (sin música): 4 recordatorios hablados repartidos en el tramo (a 1/5, 2/5, 3/5 y 4/5; con 20 min, cada 4 min) y al final toca levantarse.
+// De más energía a más cansancio: espalda recta → balanceo → inclinar adelante y atrás → círculos. Se pueden quitar en los ajustes.
+const BALL_TIPS = [
+  'En la pelota: endereza la espalda, relaja los hombros y mantén los pies planos y separados al ancho de la cadera.',
+  'En la pelota: balancea la cadera de un lado a otro, con los pies bien apoyados en el suelo.',
+  'En la pelota: inclina la pelvis hacia delante y hacia atrás, despacio, unas diez veces.',
+  'En la pelota: haz círculos suaves con la pelvis, como dibujando un círculo con el ombligo.'
+];
+let ballTipFor = 0, ballTipI = 0;
+function ballTipTick() {
+  const D = desk();
+  if (!(D.has === true && D.hasBall && D.mode === 'ball' && D.ballTips && D.on && D.next && inHours())) { ballTipFor = 0; return; }
+  const now = Date.now(), len = Math.max(5, D.ball) * 60000, at = i => D.next - len + (i + 1) * len / 5;
+  if (ballTipFor !== D.next) { // tramo nuevo: los avisos que ya habrían tocado no se repiten
+    ballTipFor = D.next; ballTipI = 0;
+    while (ballTipI < BALL_TIPS.length && at(ballTipI) <= now) ballTipI++;
+    return;
+  }
+  if (ballTipI >= BALL_TIPS.length || now < at(ballTipI) || vBreakEnd || vAlerting) return;
+  const text = BALL_TIPS[ballTipI++];
+  speak(text);
+  castSend({ t: 'toast', text: '🟠 ' + text });
+}
 function deskTick() {
   if (SCREEN || REMOTE) return;
+  try { ballTipTick(); } catch (e) {}
   const D = desk();
   if (!D.has || !D.on || !inHours()) { deskRender(); return; }
   const now = Date.now(), byS = D.by === 'steps', steps = Math.round(today().steps);
@@ -4913,6 +4939,7 @@ function deskBind() {
     if (v >= 5 && v <= 180) { d.sit = v; $('deskSit').value = v; d.next = 0; save(); deskTick(); } else $('deskSit2').value = d.sit;
   });
   $('deskSit').addEventListener('change', () => { $('deskSit2').value = desk().sit; });
+  $('deskBallTips').addEventListener('change', () => { desk().ballTips = $('deskBallTips').checked; save(); });
   $('deskHasBall').addEventListener('change', () => { // «tengo pelota»: se añade (o se quita) esa postura en todo: móvil, pantalla del PC y avisos
     const d = desk(); d.hasBall = $('deskHasBall').checked; if (!d.hasBall && d.mode === 'ball') d.mode = 'sit';
     d.next = 0; save(); deskTick(); deskRender(); setTimeout(sendState, 80);
