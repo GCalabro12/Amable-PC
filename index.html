@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.59</title>
+<title>Amable PC v3.60</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1739,7 +1739,7 @@
       <div class="scr-side left">
         <button class="scr-av-btn" id="sAvBtn" type="button" aria-label="Volumen de los avisos y las voces" title="Volumen de avisos y voces"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg></button>
         <input type="range" class="scr-vslider" id="sVol2" min="0" max="100" step="1" aria-label="Volumen de la música del vídeo" title="Volumen de la música">
-        <div class="scr-av-pop hidden" id="sAvPop"><div class="scr-av-row"><span>Volumen avisos</span><div><input type="range" id="sAv" min="0" max="100" step="1" aria-label="Volumen de los avisos y las voces"><b id="sAvVal">100</b></div></div><div class="scr-av-row"><span>Volumen música</span><div><input type="range" id="sMus" min="0" max="100" step="1" aria-label="Volumen de la música del vídeo"><b id="sMusVal">60</b></div></div></div>
+        <div class="scr-av-pop hidden" id="sAvPop"><div class="scr-av-row"><span>Volumen avisos</span><div><input type="range" id="sAv" min="0" max="100" step="1" aria-label="Volumen de los avisos y las voces"><b id="sAvVal">100</b></div></div><div class="scr-av-row"><span>Volumen música caminar</span><div><input type="range" id="sMus" min="0" max="100" step="1" aria-label="Volumen de la música del vídeo"><b id="sMusVal">60</b></div></div></div>
       </div>
       <div class="scr-side right">
         <button class="scr-ico" id="sSpk" aria-label="Activar o silenciar el sonido del vídeo" title="Sonido del vídeo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -1833,7 +1833,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.59';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.60';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -3072,7 +3072,7 @@ let scrVista = null, scrBreakHold = false, scrDeskHold = false, scrDeskMode = nu
 function scrMusicSync(m) {
   const dm = m.desk && m.desk.music ? m.desk.mode : null;
   const wasDeskHold = scrDeskHold;
-  scrDeskHold = dm === 'sit'; // sentado: el vídeo se queda en pausa, incluso si la pantalla se abre ya sentado
+  scrDeskHold = dm !== null && dm !== 'stand'; // sentado o en la pelota: el vídeo se queda en pausa (solo suena de pie), incluso si la pantalla se abre ya sentado
   scrDeskMode = dm;
   if (!scrYTReady) return;
   const playing = () => [YT.PlayerState.PLAYING, YT.PlayerState.BUFFERING].includes(scrYT.getPlayerState());
