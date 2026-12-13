@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.76</title>
+<title>Amable PC v3.77</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1860,7 +1860,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.76';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.77';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4865,10 +4865,10 @@ const desk = () => {
 };
 // ---- Iconos sentado / de pie (perfil, esquemáticos) ----
 const DESK_SVG = {
-  sit: '<svg viewBox="0 0 72 52" aria-hidden="true"><path d="M6 18V36H24M15 36V46M9 46H21"/><circle cx="16" cy="10" r="4.5"/><path d="M15 16L13 34H31V46H37M15 19L23 27H38"/><path d="M30 30H68M66 30V46M38 27H50"/><rect x="52" y="10" width="14" height="11" rx="1.5"/><path d="M59 21V30"/></svg>',
+  sit: '<svg viewBox="0 0 72 52" aria-hidden="true"><path d="M6 18V36H24M15 36V46M9 46H21"/><circle cx="16" cy="10" r="4.5"/><path d="M15 16L13 34H30L36 38H42M15 19L23 27H38"/><rect x="34" y="38" width="10" height="8" style="fill:currentColor;fill-opacity:.35"/><path d="M30 30H68M66 30V46M38 27H50"/><rect x="52" y="10" width="14" height="11" rx="1.5"/><path d="M59 21V30"/></svg>',
   // sentado en una pelota de pilates (fitball): la pelota ocupa el sitio de la silla
   ball: '<svg viewBox="0 0 72 52" aria-hidden="true"><circle cx="19" cy="42" r="9.5"/><path class="soft" d="M12 40A7 7 0 0 1 17 35"/><circle cx="20" cy="9" r="4.5"/><path d="M20 15L19 32H34V46H40M20 18L28 26H40"/><path d="M30 30H68M66 30V46M38 27H50"/><rect x="52" y="10" width="14" height="11" rx="1.5"/><path d="M59 21V30"/></svg>',
-  stand: '<svg viewBox="0 0 72 52" aria-hidden="true"><path class="soft" d="M4 26V38H14M9 38V46M5 46H13"/><circle cx="30" cy="8" r="4.5"/><path d="M30 14V30M30 30L22 36H17M30 30L38 36H43M30 17L38 24H49"/><rect x="14" y="37" width="26" height="9" rx="1.5"/><path d="M44 26H70M68 26V46M44 23H54"/><rect x="56" y="6" width="14" height="11" rx="1.5"/><path d="M63 17V26"/></svg>'
+  stand: '<svg viewBox="0 0 72 52" aria-hidden="true"><path class="soft" d="M4 26V38H14M9 38V46M5 46H13"/><circle cx="30" cy="8" r="4.5"/><path d="M30 14V30L37 46H41M30 30L23 40L24 46M30 17L38 24H49"/><path d="M44 26H70M68 26V46M44 23H54"/><rect x="56" y="6" width="14" height="11" rx="1.5"/><path d="M63 17V26"/></svg>'
 };
 // cmd = true → botones para la pantalla del PC (mandan la orden al móvil); si no, botones del móvil
 function deskToggleHtml(labels, cmd, hasBall) {
