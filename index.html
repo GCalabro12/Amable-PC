@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.82</title>
+<title>Amable PC v3.83</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -56,6 +56,8 @@
   .sh-two span, .sh-note { font-size: 0.8rem; color: #94a3b8; }
   .sh-note { text-align: center; margin-top: 4px; }
   .scr-sh { text-align: center; font-size: 12px; font-weight: 700; color: #93c5fd; }
+  .scr-sh-bottom { display: none; }
+  .pip .scr-sh-bottom:not(.hidden) { display: block; box-sizing: border-box; margin-top: 6px; padding: 8px 10px; border-radius: 14px; background: rgba(15,23,42,0.8); border: 1px solid #475569; color: #93c5fd; font-size: 13px; font-weight: 700; text-align: center; }
   #castStatus.ok { font-size: 1.15rem; font-weight: 800; }
   .status.err { color: #f87171; }
   .help { background: #1e293b; border: 1px solid #f87171; border-radius: 0.8rem; padding: 0.9rem 1rem; margin-top: 10px; font-size: 0.85rem; line-height: 1.5; color: #e2e8f0; }
@@ -1854,7 +1856,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.82';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.83';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -3466,6 +3468,11 @@ function scrData(m) {
     $('sSteps').textContent = fmt(m.steps);
     $('sSh').classList.toggle('hidden', typeof m.sh !== 'number');
     if (typeof m.sh === 'number') $('sSh').textContent = 'Samsung Health: ' + fmt(m.sh) + ' pasos';
+    { // ventana flotante: la línea de Samsung Health también abajo del todo, debajo de los recuadros
+      let bl = $('sShBottom');
+      if (!bl) { bl = document.createElement('div'); bl.id = 'sShBottom'; bl.className = 'scr-sh-bottom hidden'; bl.style.order = 999; const ctl = document.querySelector('.scr-ctrl'); if (ctl) ctl.after(bl); }
+      if (bl) { bl.classList.toggle('hidden', typeof m.sh !== 'number'); if (typeof m.sh === 'number') bl.textContent = 'Samsung Health: ' + fmt(m.sh) + ' pasos'; }
+    }
     $('sGoal').textContent = 'de ' + fmt(m.goal) + (m.running ? '' : ' · en pausa');
     $('sGoalBar').style.width = Math.min(100, m.steps / m.goal * 100) + '%';
     { const qb = $('sQuiet'); if (qb) { const q = !!m.qbtn; qb.classList.toggle('on', q); qb.setAttribute('aria-pressed', q ? 'true' : 'false'); qb.textContent = q ? 'Avisos y voces en pausa · pulsa para activar' : 'Avisos y voces activados · pulsa para pausar'; } }
