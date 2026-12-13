@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.80</title>
+<title>Amable PC v3.81</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -712,6 +712,8 @@
   .scr-pasos.folded .scr-desk { display: none; }
   .desk-now { font-size: 1.05rem; font-weight: 700; color: #F8FAFC; margin: 4px 0 6px; line-height: 1.45; }
   #deskCard .desk-now { text-align: center; margin: 10px 0 0; }
+  .goal-in { margin-top: 12px; }
+  .goal-in label { margin: 0 0 4px; }
   .desk-mins { display: flex; gap: 8px; }
   .desk-opt input { width: 20px; height: 20px; accent-color: #16a34a; flex: none; }
   .desk-mins > div { flex: 1; min-width: 0; }
@@ -1326,6 +1328,7 @@
         </div>
       </div>
     </div>
+    <div class="goal-in"><label for="goal">Meta diaria de pasos</label><input type="number" id="goal" min="500" max="100000" step="500" inputmode="numeric"></div>
   </div>
 
 
@@ -1394,14 +1397,6 @@
     <summary>🚶 Pausas para caminar</summary>
     <div class="desk-now" id="walkPlan"></div>
     <div class="hint">En las pausas de movimiento te propondré caminar los pasos que te falten para ir al día con tu meta. <a href="#" class="desk-change">¿Tienes mesa elevadora?</a></div>
-    </details>
-  </div>
-
-  <div class="card">
-    <details open>
-    <summary>🎯 Meta de pasos diarios</summary>
-    <label for="goal">Meta diaria de pasos</label>
-    <input type="number" id="goal" min="500" max="100000" step="500" inputmode="numeric">
     </details>
   </div>
 
@@ -1861,7 +1856,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.80';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.81';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
