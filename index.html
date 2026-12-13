@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.87</title>
+<title>Amable PC v3.88</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -419,6 +419,7 @@
   .scr-brand-end { display: none; }
   .pip .scr-brand-end { display: flex; align-items: center; gap: 6px; justify-self: end; }
   .scr-pipx { display: none; }
+  .pip #sPip, .pip #sPairPip { display: none !important; } /* dentro de la ventana flotante se cierra con la cruz de arriba */
   .pip .scr-pipx { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; margin: 0; border-radius: 6px; background: rgba(15,23,42,0.85); border: 1px solid #475569; color: #F8FAFC; cursor: pointer; }
   .pip .scr-pipx:hover { background: #7F1D1D; border-color: #DC2626; }
   .pip .scr-pipx svg { width: 10px; height: 10px; }
@@ -1871,7 +1872,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.87';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.88';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
