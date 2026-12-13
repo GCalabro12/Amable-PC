@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.77</title>
+<title>Amable PC v3.78</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -715,10 +715,10 @@
   .desk-mins { display: flex; gap: 8px; }
   .desk-mins > div { flex: 1; min-width: 0; }
   .desk-mins label { margin-top: 8px; }
-  .desk-mins span { display: flex; align-items: center; gap: 4px; padding: 0 8px 0 0; border: 1px solid #334155; border-radius: 0.5rem; background: #0f172a; }
-  html.claro .desk-mins span { background: #fff; border-color: #cbd5e1; }
-  .desk-mins input[type="number"] { min-width: 0; flex: 1; border: 0; background: transparent; padding: 0.55rem 0.2rem; text-align: center; color: inherit; }
-  .desk-mins b { font-size: 0.72rem; color: #94a3b8; }
+  .desk-mins span { display: flex; align-items: center; gap: 4px; padding: 0 8px 0 0; border: 1px solid #000; border-radius: 0.5rem; background: #fff; }
+  #deskStandCol { flex: 0 0 calc(50% - 4px); }
+  .desk-mins input[type="number"] { min-width: 0; flex: 1; border: 0; background: transparent; padding: 0.55rem 0.2rem; text-align: center; color: #000; }
+  .desk-mins b { font-size: 0.72rem; color: #000; }
   .stats .stat:only-child { grid-column: 1 / -1; flex: 1; }
   .desk-change { color: #16a34a; font-weight: 800; text-decoration: underline; }
   .desk-now small { display: block; font-weight: 500; color: #94A3B8; font-size: 0.85rem; }
@@ -1354,7 +1354,7 @@
       <div class="desk-by-title" style="margin-top:14px">2. Avisos al caminar en mesa elevadora</div>
       <label class="check"><input type="radio" name="deskBy" id="deskByMin" value="min"> ⏱ Cada cierto tiempo</label>
       <div class="desk-mins rmin">
-        <div id="deskStandCol"><label for="deskStand">Minutos</label><span><input type="number" id="deskStand" min="5" max="180" inputmode="numeric"><b>MIN</b></span></div>
+        <div id="deskStandCol"><span><input type="number" id="deskStand" min="5" max="180" inputmode="numeric"><b>MIN</b></span></div>
       </div>
       <label class="check"><input type="radio" name="deskBy" id="deskBySteps" value="steps"> 👣 Cada cierto número de pasos</label>
       <div class="row rsteps">
@@ -1860,7 +1860,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.77';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.78';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
