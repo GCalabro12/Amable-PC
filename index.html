@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.68</title>
+<title>Amable PC v3.69</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1363,12 +1363,12 @@
   <div class="card">
     <details>
     <summary>🚶 Avisos de caminar</summary>
-    <div class="vsec">
+    <div class="vsec" id="restSec">
       <h3>🪑 Descansar al acabar cada bloque</h3>
       <button class="btn-outline mt" id="aRestOn"></button>
       <label for="aRestMin">Descanso (minutos)</label>
     <input type="number" id="aRestMin" min="5" max="240" step="5" inputmode="numeric">
-    <div class="hint">Al completar cada bloque (con 2.000 pasos por bloque: 2.000, 4.000, 6.000 y 8.000) te digo que te sientes y descanses ese tiempo. Cuando pasa, te aviso de caminar el siguiente bloque. Así hasta tu meta del día. El tamaño del bloque se cambia en «Voz y celebración de bloques». Si en «Avisos de sentado y de pie» eliges avisar por pasos, ese aviso sustituye a este.</div>
+    <div class="hint">Al completar cada bloque (con 2.000 pasos por bloque: 2.000, 4.000, 6.000 y 8.000) te digo que te sientes y descanses ese tiempo. Cuando pasa, te aviso de caminar el siguiente bloque. Así hasta tu meta del día. El tamaño del bloque se cambia en «Voz y celebración de bloques».</div>
     </div>
     <div class="vsec">
       <h3>🚶 Avisarme si dejo de caminar</h3>
@@ -1854,7 +1854,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.68';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.69';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4909,6 +4909,7 @@ function deskRender() {
   $('deskSetCard').classList.toggle('hidden', D.has !== true);
   $('deskMusicLbl').classList.toggle('hidden', D.has !== true);
   $('walkCard').classList.toggle('hidden', D.has !== false);
+  $('restSec').classList.toggle('hidden', deskHaceDescanso());
   if (D.has === true) {
     const left = D.next ? Math.max(0, Math.ceil((D.next - Date.now()) / 60000)) : D[D.mode];
     const si = deskStandInfo(Math.round(today().steps)), stepsLeft = si.left;
@@ -5368,9 +5369,11 @@ function stillTick() {
   stillRun = 0; // un solo aviso por parada: hasta volver a caminar no se repite
 }
 // Descanso entre bloques de pasos: al completar cada bloque (hasta la meta) te sientas restMin minutos y luego caminas el siguiente
+// con mesa elevadora y sus avisos activados sobra el descanso por bloques
+function deskHaceDescanso() { const D = desk(); return D.has === true && !!D.on; }
 function restTick() {
   if (SCREEN || REMOTE) return;
-  const Dk = desk(); if (Dk.has && Dk.on && Dk.by === 'steps') return; // el aviso por pasos de Sentado / de pie ya hace este trabajo
+  if (deskHaceDescanso()) { if (db.alerts.rest) { db.alerts.rest = null; save(); } return; } // los avisos de sentado / de pie ya hacen este trabajo
   const A = db.alerts; if (!A.restOn || isQuiet()) return; // en silencio se espera: se detecta al salir
   const day = dayKey(), steps = Math.round(today().steps), B = A.block, goal = db.settings.goal || 8000, now = Date.now();
   if (!A.rest || A.rest.k !== day) { A.rest = { k: day, n: Math.floor(steps / B), until: 0, next: 0 }; save(); return; } // lo ya pasado antes de abrir no cuenta
@@ -5398,7 +5401,7 @@ function restTick() {
 }
 // «🪑 descanso hasta las 14:35» o «🚶 camina hasta 4.000», para la tarjeta de pasos
 function restStatus() {
-  const A = db.alerts, R = A.rest; if (!A.restOn || !R || R.k !== dayKey()) return '';
+  const A = db.alerts, R = A.rest; if (deskHaceDescanso() || !A.restOn || !R || R.k !== dayKey()) return '';
   if (R.until > Date.now()) { const d = new Date(R.until); return ` · 🪑 descanso hasta las ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; }
   if (R.next && today().steps < R.next) return ` · 🚶 camina hasta ${fmt(R.next)}`;
   return '';
