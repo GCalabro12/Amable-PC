@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.88</title>
+<title>Amable PC v3.89</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -514,6 +514,10 @@
   /* botón de avisos en la pantalla del PC y en la ventana flotante: azul = activados, rojo = en pausa */
   .scr-quiet { display: block; width: 100%; margin: 6px 0 0; padding: 7px 10px; border-radius: 12px; font-size: 13px; font-weight: 700; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.5); color: #7DD3FC; }
   .scr-quiet.on { background: #B91C1C; border-color: #B91C1C; color: #fff; }
+  #sQuiet:not(.on) { background: rgba(34,197,94,0.16); border: 1px solid #22C55E; color: #4ADE80; } /* activados: en verde */
+  .pip .scr-stats, .pip .scr-ctrl { border: 0; background: transparent; } /* sin recuadro por fuera */
+  .pip .scr-eye.folded > .scr-fold { left: auto; right: 6px; top: 4px; } /* plegado: el botón de desplegar, a la vista */
+  .pip .scr-eye.folded > .scr-grip { left: auto; right: 36px; top: 4px; bottom: auto; transform: none; }
   html.claro .scr-quiet.on { background: #FF9F8C; border-color: #FF9F8C; color: #040608; }
   .home.pre .quiet-btn { animation: none; opacity: 0; }
   .home-sub { font-size: 15px; line-height: 22px; color: #CBD5E1; margin: 6px 0 0; text-align: center; animation: pcbm-text-in 0.6s var(--ease-out) 0.1s both; }
@@ -1872,7 +1876,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.88';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.89';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -3491,7 +3495,7 @@ function scrData(m) {
     }
     $('sGoal').textContent = 'de ' + fmt(m.goal) + (m.running ? '' : ' · en pausa');
     $('sGoalBar').style.width = Math.min(100, m.steps / m.goal * 100) + '%';
-    { const qb = $('sQuiet'); if (qb) { const q = !!m.qbtn; qb.classList.toggle('on', q); qb.setAttribute('aria-pressed', q ? 'true' : 'false'); qb.textContent = q ? 'Avisos y voces en pausa · pulsa para activar' : 'Avisos y voces activados · pulsa para pausar'; } }
+    { const qb = $('sQuiet'); if (qb) { const q = !!m.qbtn; qb.classList.toggle('on', q); qb.setAttribute('aria-pressed', q ? 'true' : 'false'); qb.textContent = q ? 'Avisos y voces en pausa' : 'Avisos y voces activados'; } }
     const hasBatt = typeof m.battery === 'number' && m.battery >= 0;
     $('sBattBox').classList.toggle('hidden', !hasBatt);
     $('sEyeBatt').classList.toggle('hidden', !hasBatt);
