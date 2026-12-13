@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.78</title>
+<title>Amable PC v3.79</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1860,7 +1860,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.78';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.79';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4929,7 +4929,7 @@ function deskRender() {
     }
     deskToggleMark($('deskToggle'), D.mode);
     $('deskNow').innerHTML = (D.mode === 'stand' ? '🧍 Ahora: de pie' : D.mode === 'ball' ? '🟠 Ahora: sentado en la pelota' : '🪑 Ahora: sentado') + (!D.on ? '<small>Avisos de cambio desactivados</small>'
-      : D.by === 'steps' && D.mode === 'stand' ? `<small>Bloque de pasos: llevas ${fmt(si.done)} de ${fmt(si.n)}; te faltan ${fmt(stepsLeft)} para terminarlo y sentarte</small>`
+      : D.by === 'steps' && D.mode === 'stand' ? `<small>Bloque de pasos: llevas ${fmt(si.done)} de ${fmt(si.n)}</small><small>Te faltan ${fmt(stepsLeft)} para terminarlo y sentarte</small>`
       : `<small>Te aviso para cambiar en ${left} min</small>`);
     $('deskBy').classList.toggle('off-min', D.by === 'steps');
     $('deskBy').classList.toggle('off-steps', D.by !== 'steps');
