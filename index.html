@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.74</title>
+<title>Amable PC v3.75</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1313,7 +1313,6 @@
       <button class="btn-outline hidden" id="shAsk" type="button" onclick="AndroidPasos.healthAsk()">Ver al lado los pasos de Samsung Health</button>
     </div>
     <div class="stats">
-      <div class="stat"><b id="mins">0</b><span>min activos</span></div>
     </div>
     <div class="block-row">
       <div class="lbl"><span id="blockNum">Bloque 1</span><span id="blockTxt">0 / 2000</span></div>
@@ -1860,7 +1859,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.74';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.75';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -2633,7 +2632,6 @@ function render() {
   ring.style.strokeDasharray = RING_C;
   ring.style.strokeDashoffset = RING_C * (1 - Math.min(pct, 1));
   ring.classList.toggle('done', pct >= 1);
-  $('mins').textContent = st.mins;
   const b = blockInfo(d.steps, db.alerts.block);
   $('blockNum').textContent = 'Bloque ' + b.num;
   $('blockTxt').textContent = fmt(b.done) + ' / ' + fmt(db.alerts.block);
@@ -5275,7 +5273,7 @@ const HOW = {
   pasos: ['👣 Pasos en tu jornada', 'Cuenta tus pasos con el teléfono y te ayuda a moverte más.', [
     'Pulsa <b>Empezar a contar</b> y lleva el móvil encima (bolsillo o mano). Usa el acelerómetro y empieza a sumar tras 4 pasos seguidos.',
     'En el navegador solo cuenta con la app abierta y la pantalla encendida. La <b>app Android</b> cuenta siempre, también con la pantalla apagada, y te avisa en voz alta.',
-    'Verás tus pasos y minutos activos de hoy, y cuánto te falta para tu meta (se cambia en «Meta de pasos diarios»).',
+    'Verás tus pasos de hoy, y cuánto te falta para tu meta (se cambia en «Meta de pasos diarios»).',
     'Te aviso por voz cada 250, 500 o 1.000 pasos y celebro cada bloque de pasos.',
     'Si tienes <b>mesa elevadora</b>, te aviso para alternar sentado y de pie. Si no, te propongo caminar en las pausas de movimiento.',
     'Hay descansos entre bloques de pasos, un aviso si te paras mientras caminas y un recordatorio si vas atrasado con tu meta.',
