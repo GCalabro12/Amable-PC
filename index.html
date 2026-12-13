@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.81</title>
+<title>Amable PC v3.82</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1781,7 +1781,6 @@
       <div class="scr-block"><span id="sBlockTxt">Bloque 1 · 0 / 2000</span><button class="scr-desk-cnt hidden" id="sDeskCnt" type="button" title="Tocar para cambiar los minutos"></button><div class="scr-desk-panel hidden" id="sDeskPanel"><button class="scr-desk-x" id="sDeskX" type="button" aria-label="Cerrar">&lt;</button><span class="scr-desk-spin"><button id="sDeskUp" type="button" aria-label="Subir 5 minutos">▲</button><button id="sDeskDn" type="button" aria-label="Bajar 5 minutos">▼</button></span><input type="number" class="scr-desk-box" id="sDeskIn" min="5" max="180" step="5" inputmode="numeric" aria-label="Minutos"><span class="scr-desk-u" id="sDeskU">min sentado</span></div><div class="scr-desk-hint hidden" id="sDeskHint"></div></div>
     </div>
     <div class="scr-stats" data-box="datos">
-      <button class="scr-fold" data-fold="datos" aria-label="Plegar o desplegar">▴</button>
       <div id="sBattBox" class="hidden"><b class="batt-row"><span class="batt"><span id="sBattFill"></span></span><span id="sBatt">--</span></b>batería móvil</div>
       <button class="scr-quiet" id="sQuiet" data-cmd="quietToggle" aria-pressed="false">Avisos y voces: sin datos del móvil</button>
     </div>
@@ -1831,7 +1830,6 @@
       </div>
     </div>
     <div class="scr-ctrl" data-box="controles">
-      <button class="scr-fold" data-fold="controles" aria-label="Plegar o desplegar">▴</button>
           <div class="scr-top">
         <span class="scr-conn" id="sConn">Conectando…</span>
         <button id="sPlay" class="hidden" style="background:#16a34a;border-color:#16a34a"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Iniciar vídeo</button>
@@ -1856,7 +1854,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.81';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.82';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -3159,6 +3157,7 @@ function scrOrderInit() {
   const apply = () => { ord = full(); boxes().forEach(b => { b.style.order = ord.indexOf(b.dataset.box) + 1; }); };
   const GRIP = '<svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="2" r="1.4"/><circle cx="7.5" cy="2" r="1.4"/><circle cx="2.5" cy="6" r="1.4"/><circle cx="7.5" cy="6" r="1.4"/><circle cx="2.5" cy="10" r="1.4"/><circle cx="7.5" cy="10" r="1.4"/><circle cx="2.5" cy="14" r="1.4"/><circle cx="7.5" cy="14" r="1.4"/></svg>';
   boxes().forEach(b => {
+    if (['datos', 'controles'].includes(b.dataset.box)) return; // Avisos y voces y ventana de control: sin asa para mover
     const g = document.createElement('span');
     g.className = 'scr-grip'; g.title = 'Arrastra para mover este recuadro'; g.innerHTML = GRIP;
     b.appendChild(g);
