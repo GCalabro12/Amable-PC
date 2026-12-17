@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.18</title>
+<title>Amable PC v3.19</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -811,6 +811,11 @@
   .ws-row.late .ws-s { color: #FACC15; }
   .ws-row.next { border-color: rgba(56,189,248,0.6); }
   .ws-row.next .ws-s { color: #7DD3FC; }
+  .ws-row { cursor: pointer; }
+  .ws-row.ws-edit { border-color: #4ADE80; }
+  .ws-row .ws-in-t { width: 96px; padding: 4px 6px; margin-left: 4px; }
+  .ws-row .ws-in-n { width: 90px; padding: 4px 6px; }
+  .ws-row .ws-ok { padding: 6px 12px; border-radius: 10px; border: 0; background: #22C55E; color: #052e16; font-weight: 800; }
   .eq-note { display: block; margin-top: 14px; padding: 12px 14px; border-radius: 16px; border: 1px dashed rgba(74,222,128,0.5); background: rgba(74,222,128,0.07); color: #CBD5E1; font-size: 14px; line-height: 1.45; text-align: center; }
   .eq-note a { color: #4ADE80; font-weight: 700; text-decoration: none; }
   .eq-copy { display: block; width: auto; margin: 10px auto 6px; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; background: rgba(74,222,128,0.15); border: 1px solid rgba(74,222,128,0.55); color: #BBF7D0; }
@@ -1365,7 +1370,7 @@
     <div class="block-row">
       <div class="lbl"><span id="blockNum">Bloque 1</span><span id="blockTxt">0 / 2000</span></div>
       <div class="scr-seg">
-        <div class="sg-hours"><span style="left:25%">11 h</span><span style="left:50%">13 h</span><span style="left:75%">16 h</span><span style="left:100%">18 h</span></div>
+        <div class="sg-hours"><span style="left:25%" id="pSh1">11 h</span><span style="left:50%" id="pSh2">13 h</span><span style="left:75%" id="pSh3">16 h</span><span style="left:100%" id="pSh4">18 h</span></div>
         <div class="sg-bar"><div class="sg-fill" id="blockBar"></div>
           <b style="left:0" id="pSg1">2.000</b><b style="left:25%" id="pSg2">4.000</b><b style="left:50%" id="pSg3">6.000</b><b style="left:75%" id="pSg4">8.000</b>
           <i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i>
@@ -1396,23 +1401,21 @@
     <p class="hint desk-info hidden" id="deskInfoStill">Si llevas un rato caminando y te paras ese tiempo, una voz dice «Recuerda seguir caminando».</p>
     <div class="desk-mins" id="deskStillSecRow"><div><span><input type="number" id="aStillSec" min="20" max="600" step="10" inputmode="numeric" aria-label="Segundos parado antes de avisar"><b>SEG</b></span></div></div>
     <div class="desk-by" id="deskBy">
-      <div id="deskWalkSec"><div class="desk-by-title" style="margin-top:14px">Avisos al caminar en mesa elevadora</div>
-      <label class="check desk-opt"><input type="checkbox" id="deskByMin"> ⏱ ¿Cuánto tiempo quieres permanecer caminando?</label>
+      <div id="deskWalkSec"><div class="desk-by-title" style="margin-top:14px">Avisos para finalizar caminata</div>
+      <label class="check desk-opt"><input type="checkbox" id="deskByMin"> ⏱ Por tiempo</label>
       <div class="desk-mins rmin">
         <div id="deskStandCol"><span><input type="number" id="deskStand" min="5" max="180" inputmode="numeric"><b>MIN</b></span></div>
       </div>
-      <label class="check desk-opt"><input type="checkbox" id="deskBySteps"> 👣 ¿Cuántos pasos quieres caminar?</label>
-      <div class="row rsteps">
-        <div><div class="hint" style="margin:0">Caminas hasta completar el bloque de pasos (se cambia en «Voz y celebración de bloques»).</div><input type="number" id="deskStepsN" class="hidden" min="500" max="20000" step="500" inputmode="numeric"></div>
-      </div>
-      <div class="hint">Por pasos, al completar el bloque te aviso para sentarte; al acabar el descanso, para caminar.</div></div>
-    </div>
-    <div class="desk-by-title" id="deskSchedTitle" style="margin-top:14px">🎯 Objetivos de pasos por hora</div>
-    <div class="goal-in" id="goalRow"><label for="goal">Meta diaria de pasos</label><input type="number" id="goal" min="500" max="100000" step="500" inputmode="numeric"></div>
-    <div id="deskSchedSec">
-    <label class="check"><input type="checkbox" id="aWalkOn"> Ver los objetivos y avisarme si voy atrasado</label>
-    <div class="walk-sched" id="walkSched"></div>
-    <div class="hint" id="walkSchedHint">Si a esas horas voy por debajo, me lo dice en voz alta.</div>
+      <label class="check desk-opt"><input type="checkbox" id="deskBySteps"> 👣 Por pasos (objetivos de pasos)</label>
+      <div class="rsteps">
+        <input type="number" id="deskStepsN" class="hidden" min="500" max="20000" step="500" inputmode="numeric">
+        <div class="goal-in" id="goalRow"><label for="goal">Meta diaria de pasos</label><input type="number" id="goal" min="500" max="100000" step="500" inputmode="numeric"></div>
+        <div id="deskSchedSec">
+        <label class="check"><input type="checkbox" id="aWalkOn"> Ver los objetivos y avisarme si voy atrasado</label>
+        <div class="walk-sched" id="walkSched"></div>
+        <div class="hint" id="walkSchedHint">Toca un objetivo para cambiar la hora o los pasos. Si a esa hora voy por debajo, me lo dice en voz alta.</div>
+        </div>
+      </div></div>
     </div>
     </details>
   </div>
@@ -1809,7 +1812,7 @@
         <button class="scr-ico" id="sVid2" aria-label="Mostrar u ocultar el vídeo de fondo" title="Vídeo de fondo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path class="play" d="M10.5 7.5v5l4-2.5z" fill="currentColor" stroke="none"/><path class="cross" d="M3 4l18 12"/></svg></button>
       </div>
       <div class="scr-seg">
-        <div class="sg-hours"><span style="left:25%">11 h</span><span style="left:50%">13 h</span><span style="left:75%">16 h</span><span style="left:100%">18 h</span></div>
+        <div class="sg-hours"><span style="left:25%" id="sSh1">11 h</span><span style="left:50%" id="sSh2">13 h</span><span style="left:75%" id="sSh3">16 h</span><span style="left:100%" id="sSh4">18 h</span></div>
         <div class="sg-bar"><div class="sg-fill" id="sBlockBar"></div>
           <b style="left:0" id="sSg1">2.000</b><b style="left:25%" id="sSg2">4.000</b><b style="left:50%" id="sSg3">6.000</b><b style="left:75%" id="sSg4">8.000</b>
           <i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i>
@@ -1894,7 +1897,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.18';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.19';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -2670,7 +2673,7 @@ function render() {
   { // la línea amarilla es el día entero partido en 4 (11, 13, 16 y 18 h)
     const g = s.goal || 8000;
     $('blockBar').style.width = Math.min(100, d.steps / g * 100) + '%';
-    [0.25, 0.5, 0.75, 1].forEach((f, i) => { const el = $('pSg' + (i + 1)); if (el) el.textContent = fmt(Math.round(g * f / 100) * 100); });
+    walkPoints().forEach(([t, n], i) => { const el = $('pSg' + (i + 1)); if (el) el.textContent = fmt(n); const h = $('pSh' + (i + 1)); if (h) h.textContent = hm(t).replace(/:00$/, '') + ' h'; });
   }
   $('dateTxt').textContent = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   try { walkSchedRender(); } catch (e) {}
@@ -3052,7 +3055,7 @@ function sendState() {
   if (!(conn && conn.open)) return; // sin conexión no se quita el espejo aquí: solo al cerrarse la conexión de verdad (si no, parpadea la pantalla normal)
   const d = today(), st = dayStats(d);
   const b = batteryInfo();
-  const msg = { t: 'state', steps: d.steps, goal: db.settings.goal, mins: st.mins, block: db.alerts.block, running, video: M.id, pos: M.pos,
+  const msg = { t: 'state', steps: d.steps, goal: db.settings.goal, wp: walkPoints(), mins: st.mins, block: db.alerts.block, running, video: M.id, pos: M.pos,
     battery: b ? b.level : -1, charging: b ? b.charging : false, mplay: !!(musicPlaying() && !celYT), vista: vistaState(), bloque: bloqueState(), salud: saludState(), ver: VERSION, dev: DEV_ID, quiet: isQuiet(), qbtn: !!db.settings.quiet, gp: gpLocal(),
     desk: desk().has ? { mode: desk().mode, music: desk().music, on: desk().on, by: desk().by, sit: desk().sit, hasBall: desk().hasBall, ballTips: desk().ballTips, ball: desk().ball, stand: desk().stand, left: desk().next ? Math.max(0, desk().next - Date.now()) : 0 } : null,
     focus: focusOn() ? { task: db.settings.focus.task || '', left: Math.max(0, db.settings.focus.until - Date.now()), min: db.settings.focus.min, every: db.settings.focus.every || 0 } : null };
@@ -3576,7 +3579,8 @@ function scrData(m) {
     { // la línea amarilla es el día entero partido en 4 (11, 13, 16 y 18 h): 2.000 · 4.000 · 6.000 · 8.000 con la meta de 8.000
       const g = m.goal || 8000;
       $('sBlockBar').style.width = Math.min(100, m.steps / g * 100) + '%';
-      [0.25, 0.5, 0.75, 1].forEach((f, i) => { const el = $('sSg' + (i + 1)); if (el) el.textContent = fmt(Math.round(g * f / 100) * 100); });
+      const wp = Array.isArray(m.wp) && m.wp.length === 4 ? m.wp : [[660, 0.25], [780, 0.5], [960, 0.75], [1080, 1]].map(([t, f]) => [t, Math.round(g * f / 100) * 100]);
+      wp.forEach(([t, n], i) => { const el = $('sSg' + (i + 1)); if (el) el.textContent = fmt(n); const h = $('sSh' + (i + 1)); if (h) h.textContent = (Math.floor(t / 60)) + (t % 60 ? ':' + String(t % 60).padStart(2, '0') : '') + ' h'; });
     }
     scrMusicVoice(m);
     if (m.video && m.video !== scrVideoId) {
@@ -4884,6 +4888,13 @@ function battTick() {
 // Recordatorio para caminar: a las 11, 13, 16 y 18 h, la cuarta parte, la mitad, tres cuartos y toda tu meta de pasos
 const WALK_CHECKS = [[660, 0.25], [780, 0.5], [960, 0.75], [1080, 1]];
 const walkGoalAt = f => Math.round((db.settings.goal || 8000) * f / 100) * 100;
+// Objetivos de pasos por hora: [minuto del día, pasos]; si los has cambiado a mano, los tuyos
+function walkPoints() {
+  const c = db.settings.walkPts;
+  if (Array.isArray(c) && c.length === 4) return c;
+  return WALK_CHECKS.map(([t, f]) => [t, walkGoalAt(f)]);
+}
+let walkEditIdx = -1;
 // Pasos que «tocaría» llevar ahora para ir al día (de 9:00 a 18:00, repartido)
 function walkSchedRender() {
   const box = $('walkSched'); if (!box) return;
@@ -4891,12 +4902,36 @@ function walkSchedRender() {
   box.classList.toggle('hidden', !on); $('walkSchedHint').classList.toggle('hidden', !on);
   if (!on) return;
   const steps = Math.round(today().steps), m = nowMin();
-  const next = WALK_CHECKS.findIndex(([t, f]) => steps < walkGoalAt(f));
-  box.innerHTML = WALK_CHECKS.map(([t, f], i) => {
-    const goal = walkGoalAt(f), ok = steps >= goal, late = !ok && m >= t;
+  if (box.contains(document.activeElement) && walkEditIdx >= 0) return; // no borrar lo que estás escribiendo
+  const pts = walkPoints();
+  const next = pts.findIndex(([t, goal]) => steps < goal);
+  box.innerHTML = pts.map(([t, goal], i) => {
+    if (i === walkEditIdx) return `<div class="ws-row ws-edit" data-i="${i}"><span class="ws-t">Antes de las <input type="time" class="ws-in-t" value="${hm(t)}"></span><input type="number" class="ws-in-n" min="100" max="100000" step="100" inputmode="numeric" value="${goal}"><button type="button" class="ws-ok">OK</button></div>`;
+    const ok = steps >= goal, late = !ok && m >= t;
     const st = ok ? '✓ hecho' : late ? 'te faltan ' + fmt(goal - steps) : (i === next ? 'siguiente' : '');
-    return `<div class="ws-row${ok ? ' ok' : late ? ' late' : i === next ? ' next' : ''}"><span class="ws-t">Antes de las ${hm(t)}</span><b>${fmt(goal)}</b><span class="ws-s">${st}</span></div>`;
+    return `<div class="ws-row${ok ? ' ok' : late ? ' late' : i === next ? ' next' : ''}" data-i="${i}" role="button" tabindex="0"><span class="ws-t">Antes de las ${hm(t)}</span><b>${fmt(goal)}</b><span class="ws-s">${st}</span></div>`;
   }).join('');
+}
+// Tocar un objetivo → se puede cambiar la hora y los pasos
+function walkSchedBind() {
+  const box = $('walkSched'); if (!box) return;
+  box.addEventListener('click', e => {
+    const row = e.target.closest('.ws-row'); if (!row) return;
+    const i = +row.dataset.i;
+    if (e.target.closest('.ws-ok')) {
+      const tv = row.querySelector('.ws-in-t').value, nv = parseInt(row.querySelector('.ws-in-n').value, 10);
+      const pts = walkPoints().map(x => x.slice());
+      if (/^\d{1,2}:\d{2}$/.test(tv)) { const [h, mi] = tv.split(':').map(Number); pts[i][0] = h * 60 + mi; }
+      if (nv > 0) pts[i][1] = Math.round(nv);
+      db.settings.walkPts = pts; walkEditIdx = -1; save();
+      document.activeElement && document.activeElement.blur && document.activeElement.blur();
+      render();
+      return;
+    }
+    if (row.classList.contains('ws-edit')) return;
+    walkEditIdx = i; walkSchedRender();
+    const n = box.querySelector('.ws-in-n'); if (n) n.focus();
+  });
 }
 function walkExpected() { const m = nowMin(); return Math.round((db.settings.goal || 8000) * Math.min(1, Math.max(0, (m - 540) / 540))); }
 
@@ -4964,7 +4999,7 @@ function deskRender() {
     $('deskOnRow').classList.toggle('hidden', !alguna);
     $('deskSitRow').classList.toggle('hidden', D.has !== true);
     $('goalRow').classList.toggle('hidden', D.has !== true); $('ringCard').classList.toggle('hidden', D.has !== true); // sin mesa no hay pasos que contar aquí
-    $('deskSchedTitle').classList.toggle('hidden', D.has !== true); $('deskSchedSec').classList.toggle('hidden', D.has !== true); // objetivos por hora: solo con mesa
+
     $('deskStillRow').classList.toggle('hidden', D.has !== true); $('deskStillSecRow').classList.toggle('hidden', D.has !== true); if (D.has !== true) $('deskInfoStill').classList.add('hidden');
     $('deskBy').classList.toggle('hidden', D.has !== true);
     $('deskBallRow').classList.toggle('hidden', !D.hasBall); $('deskBallTipsRow').classList.toggle('hidden', !D.hasBall); }
@@ -5481,10 +5516,11 @@ function walkTick() {
   const k = dayKey(), m = nowMin();
   if (!A.walkDone || A.walkDone.k !== k) { A.walkDone = { k, n: 0 }; save(); }
   let idx = -1;
-  WALK_CHECKS.forEach(([t], i) => { if (m >= t) idx = i; });
+  const pts = walkPoints();
+  pts.forEach(([t], i) => { if (m >= t) idx = i; });
   if (idx < 0 || idx + 1 <= A.walkDone.n) return;
   A.walkDone.n = idx + 1; save(); // solo el último punto pasado; los anteriores ya no tocan
-  const [t, f] = WALK_CHECKS[idx], goal = walkGoalAt(f), steps = Math.round(today().steps);
+  const [t, goal] = pts[idx], steps = Math.round(today().steps);
   if (m - t > 60 || steps >= goal) return; // si abres la app mucho más tarde, o ya llegaste, no avisa
   const text = `Son las ${hm(t)} y llevas ${fmt(steps)} pasos. Es buen momento para empezar a caminar.`;
   chime();
@@ -6116,7 +6152,7 @@ function homeOrderInit() {
   document.querySelectorAll('.f-chips [data-m]').forEach(b => b.addEventListener('click', () => { $('fMin').value = b.dataset.m; }));
   focusRender(); setInterval(() => { focusRender(); if (!REMOTE) focusTick(); }, 1000);
   // mesa elevadora y aviso de fin de jornada
-  deskBind();
+  deskBind(); walkSchedBind();
   $('confirmNo').addEventListener('click', () => { confirmYesFn = null; $('confirmModal').classList.add('hidden'); });
   $('confirmYes').addEventListener('click', () => { const f = confirmYesFn; confirmYesFn = null; $('confirmModal').classList.add('hidden'); if (f) f(); });
   $('infoOk').addEventListener('click', () => { $('infoModal').classList.add('hidden'); if (infoQueue.length) infoModal(...infoQueue.shift()); });
