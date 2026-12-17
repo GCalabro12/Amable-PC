@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.20</title>
+<title>Amable PC v3.21</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -761,8 +761,10 @@
   .desk-box { border: 1px solid #334155; border-radius: 14px; padding: 10px 12px; margin: 10px 0; }
   .desk-item { display: flex; align-items: center; gap: 8px; }
   /* inicio: la cuenta atrás de la visión panorámica y la tarjeta sentado / pelota / de pie */
-  .home-vista { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 10px; padding: 12px 16px; border: 2px solid #38bdf8; color: #e2e8f0; font-weight: 700; text-align: left; cursor: pointer; }
-  .home-vista .hv-time { font-size: 1.8rem; font-weight: 800; color: #38bdf8; font-variant-numeric: tabular-nums; }
+  .home-eye { position: relative; display: block; width: 100%; max-width: 330px; margin: 2px auto 8px; padding: 0; background: none; border: 0; cursor: pointer; color: #e2e8f0; }
+  .home-eye svg { display: block; width: 100%; height: auto; }
+  .home-eye .hv-time { position: absolute; left: 0; right: 0; top: 41%; text-align: center; font-size: 2.1rem; font-weight: 800; color: #F8FAFC; font-variant-numeric: tabular-nums; line-height: 1; }
+  .home-eye .hv-lbl { position: absolute; left: 0; right: 0; top: 78%; text-align: center; font-size: .85rem; color: #bae6fd; font-weight: 600; }
   .home-desk { width: 100%; box-sizing: border-box; margin: 0 0 10px; text-align: center; }
   .home-desk h2 { font-size: 1rem; margin: 0 0 8px; }
   .desk-item .check { flex: 1; }
@@ -1129,7 +1131,14 @@
     </div>
     <p class="home-sub">Usa tu PC de forma amable contigo</p>
     <p class="home-hello" id="homeHello"></p>
-    <button class="card home-vista hidden" id="homeEye" data-go="vista" type="button"><span class="hv-lbl" id="hvLbl">👁 Próxima visión panorámica</span><span class="hv-time" id="hvTime">20:00</span></button>
+    <button class="home-eye hidden" id="homeEye" data-go="vista" type="button" aria-label="Próxima visión panorámica">
+      <svg viewBox="0 0 340 220" aria-hidden="true">
+        <path d="M170 59 C202 59 234 76 248 110 C220 178 120 178 92 110 C106 76 138 59 170 59Z" fill="#0f172a" stroke="#334155" stroke-width="10" stroke-linejoin="round" transform="translate(170 110) scale(1.25) translate(-170 -110)"/>
+        <path id="hvRing" pathLength="100" d="M170 59 C202 59 234 76 248 110 C220 178 120 178 92 110 C106 76 138 59 170 59Z" fill="none" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" transform="translate(170 110) scale(1.25) translate(-170 -110)"/>
+      </svg>
+      <span class="hv-time" id="hvTime">20:00</span>
+      <span class="hv-lbl" id="hvLbl">próxima visión panorámica</span>
+    </button>
     <div class="card hidden home-desk" id="deskCard">
       <h2 id="deskCardTitle">🧍 Sentado / de pie</h2>
       <div class="desk-toggle" id="deskToggle"></div>
@@ -1897,7 +1906,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.20';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.21';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4779,7 +4788,8 @@ function vistaTick() {
   if ($('homeEye')) { // inicio: solo si la visión panorámica está activada
     $('homeEye').classList.toggle('hidden', !V.active);
     $('hvTime').textContent = mmss(left);
-    $('hvLbl').textContent = vAlerting ? '👁 ¡Toca la pausa!' : vBreakEnd ? '👁 En la pausa' : '👁 Próxima visión panorámica';
+    $('hvLbl').textContent = vAlerting ? '¡toca la pausa!' : vBreakEnd ? 'en la pausa' : (nextMove ? 'próxima pausa de movimiento' : 'próxima visión panorámica');
+    { const fr = vBreakEnd ? 0 : Math.min(1, left / total); $('hvRing').style.strokeDasharray = '100'; $('hvRing').style.strokeDashoffset = String(100 * (1 - fr)); }
   }
   $('vCountLbl').textContent = V.active ? (nextMove ? 'hasta la próxima pausa de movimiento' : 'hasta la próxima pausa') : 'cada ' + V.every + ' minutos';
   const EYE_C = 2 * Math.PI * 78;
