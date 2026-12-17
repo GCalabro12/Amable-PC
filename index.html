@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.37</title>
+<title>Amable PC v3.38</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1937,7 +1937,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.37';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.38';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -2744,19 +2744,19 @@ function renderChart() {
   } else if (N <= 90) { // semanas
     for (let k = 0; k < days.length; k += 7) {
       const ch = days.slice(k, k + 7), sum = ch.reduce((a, x) => a + x.steps, 0), d0 = ch[0].dt;
-      cols.push({ v: sum / ch.length, lbl: String(d0.getDate()), today: ch.some(x => x.isToday), g: d0.getFullYear() * 12 + d0.getMonth(), gl: MF[d0.getMonth()] });
+      cols.push({ v: sum / Math.max(1, ch.filter(x => x.steps > 0).length), lbl: String(d0.getDate()), today: ch.some(x => x.isToday), g: d0.getFullYear() * 12 + d0.getMonth(), gl: MF[d0.getMonth()] });
     }
   } else { // meses
     const map = new Map();
-    days.forEach(x => { const k = x.dt.getFullYear() * 12 + x.dt.getMonth(); const m = map.get(k) || { sum: 0, n: 0, mo: x.dt.getMonth(), y: x.dt.getFullYear(), today: false }; m.sum += x.steps; m.n++; m.today = m.today || x.isToday; map.set(k, m); });
-    map.forEach(m => cols.push({ v: m.sum / m.n, lbl: ML[m.mo], today: m.today, g: m.y, gl: String(m.y) }));
+    days.forEach(x => { const k = x.dt.getFullYear() * 12 + x.dt.getMonth(); const m = map.get(k) || { sum: 0, n: 0, mo: x.dt.getMonth(), y: x.dt.getFullYear(), today: false }; m.sum += x.steps; if (x.steps > 0) m.n++; m.today = m.today || x.isToday; map.set(k, m); });
+    map.forEach(m => cols.push({ v: m.sum / Math.max(1, m.n), lbl: ML[m.mo], today: m.today, g: m.y, gl: String(m.y) }));
   }
   const H = N <= 7 ? 140 : 190; // mes, trimestre y año: la ventana es más alta
   const usable = H - 32; // alto del gráfico menos etiquetas
   const max = Math.max(1000, Math.ceil(Math.max(...cols.map(x => x.v), 1) / 1000) * 1000); // tope del eje, redondeado a miles
   const showVal = cols.length <= 13;
   const dense = cols.length > 13;
-  const total = days.reduce((a, x) => a + x.steps, 0), avg = total / N;
+  const total = days.reduce((a, x) => a + x.steps, 0), avg = total / Math.max(1, days.filter(x => x.steps > 0).length); // la media no cuenta los días con 0 pasos
   const axK = v => (v >= 1000 ? (v / 1000).toFixed(1).replace('.0', '').replace('.', ',') + 'k' : String(Math.round(v)));
   const fmtK = v => v ? (v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + 'k' : Math.round(v)) : '';
   const gap = dense ? 2 : cols.length > 9 ? 3 : 8;
