@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.12</title>
+<title>Amable PC v3.13</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1380,10 +1380,9 @@
     <div class="desk-item"><label class="check"><input type="checkbox" id="deskHasTable"> Tengo una mesa elevadora</label><button type="button" class="desk-info-btn" data-info="deskInfoTable" aria-label="Qué es la mesa elevadora" aria-expanded="false">i</button></div>
     <p class="hint desk-info hidden" id="deskInfoTable">Si la tienes, puedes estar de pie y caminar mientras trabajas, y te aviso para alternar sentado y de pie.</p>
     <div class="desk-mins" id="deskSitRow"><div><label for="deskSit">¿Cuánto tiempo quieres permanecer sentado en la silla?</label><span><input type="number" id="deskSit" min="5" max="180" inputmode="numeric"><b>MIN</b></span></div></div>
-    <div class="desk-item" id="deskStillRow"><label class="check"><input type="checkbox" id="aStillOn"> Avisos al no caminar después de <input type="number" id="aStillSec" class="mini-num" min="20" max="600" step="10" inputmode="numeric"> seg</label><button type="button" class="desk-info-btn" data-info="deskInfoStill" aria-label="Qué es el aviso al no caminar" aria-expanded="false">i</button></div>
+    <div class="desk-item" id="deskStillRow"><label class="check" style="white-space:nowrap"><input type="checkbox" id="aStillOn"> Avisos al no caminar después de</label><button type="button" class="desk-info-btn" data-info="deskInfoStill" aria-label="Qué es el aviso al no caminar" aria-expanded="false">i</button></div>
     <p class="hint desk-info hidden" id="deskInfoStill">Si llevas un rato caminando y te paras ese tiempo, una voz dice «Recuerda seguir caminando».</p>
-    <div class="desk-item" id="deskNagRow"><label class="check" for="aStandNag" style="padding-left:0">De pie y sin avanzar: repetir cada <input type="number" id="aStandNag" class="mini-num" min="0" max="30" inputmode="numeric"> min</label><button type="button" class="desk-info-btn" data-info="deskInfoNag" aria-label="Qué es repetir el aviso de pie" aria-expanded="false">i</button></div>
-    <p class="hint desk-info hidden" id="deskInfoNag">Si estás de pie con el aviso por pasos y no caminas, te lo repito cada ese tiempo hasta que camines (0 = no repetir). Mientras habla, la música se pausa y después vuelve. No avisa durante tus descansos, en silencio ni en modo concentración.</p>
+    <div class="desk-mins" id="deskStillSecRow"><div><span><input type="number" id="aStillSec" min="20" max="600" step="10" inputmode="numeric" aria-label="Segundos parado antes de avisar"><b>SEG</b></span></div></div>
     <div class="desk-by" id="deskBy">
       <div id="deskWalkSec"><div class="desk-by-title" style="margin-top:14px">Avisos al caminar en mesa elevadora</div>
       <label class="check desk-opt"><input type="checkbox" id="deskByMin"> ⏱ ¿Cuánto tiempo quieres permanecer caminando?</label>
@@ -1885,7 +1884,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.12';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.13';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -2739,8 +2738,8 @@ function bindAlerts() {
   $('aBlockOn').addEventListener('change', () => { A.blockOn = $('aBlockOn').checked; save(); });
   $('aWalkOn').checked = A.walkOn;
   $('aWalkOn').addEventListener('change', () => { A.walkOn = $('aWalkOn').checked; save(); unlockSound(); walkSchedRender(); });
-  $('aStillSec').value = A.stillSec; $('aStandNag').value = A.standNag;
-  $('aStandNag').addEventListener('change', () => {
+  $('aStillSec').value = A.stillSec;
+  if ($('aStandNag')) $('aStandNag').addEventListener('change', () => {
     const v = Math.round(Number($('aStandNag').value));
     if (v >= 0 && v <= 30) { A.standNag = v; save(); } else $('aStandNag').value = A.standNag;
   });
@@ -4948,7 +4947,7 @@ function deskRender() {
     $('deskHasTable').checked = D.has === true; $('deskHasBall').checked = !!D.hasBall;
     $('deskOnRow').classList.toggle('hidden', !alguna);
     $('deskSitRow').classList.toggle('hidden', D.has !== true);
-    $('deskStillRow').classList.toggle('hidden', D.has !== true); $('deskNagRow').classList.toggle('hidden', D.has !== true); if (D.has !== true) $('deskInfoStill').classList.add('hidden');
+    $('deskStillRow').classList.toggle('hidden', D.has !== true); $('deskStillSecRow').classList.toggle('hidden', D.has !== true); if (D.has !== true) $('deskInfoStill').classList.add('hidden');
     $('deskBy').classList.toggle('hidden', D.has !== true);
     $('deskBallRow').classList.toggle('hidden', !D.hasBall); $('deskBallTipsRow').classList.toggle('hidden', !D.hasBall); }
   $('deskMusicLbl').classList.toggle('hidden', D.has !== true);
