@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.03</title>
+<title>Amable PC v3.04</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -754,6 +754,9 @@
   html.claro .check input[type="checkbox"]:checked::after { border-color: #000; }
   .stats .stat:only-child { grid-column: 1 / -1; flex: 1; }
   .desk-change { color: #16a34a; font-weight: 800; text-decoration: underline; }
+  .desk-ask-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 8px 2px; }
+  .desk-info-btn { flex: none; width: 26px; height: 26px; min-width: 26px; margin: 0; padding: 0; border-radius: 50%; border: 2px solid #16a34a; background: transparent; color: #16a34a; font: 800 15px/1 Georgia, serif; cursor: pointer; }
+  .desk-info { margin: 0 0 6px; }
   .desk-now small { display: block; font-weight: 500; color: #94A3B8; font-size: 0.85rem; }
   .focus-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .home-btn.focus .ico { background: rgba(220,38,38,0.14); }
@@ -1389,7 +1392,8 @@
       </div>
       <div class="hint">Por pasos, al completar el bloque te aviso para sentarte; al acabar el descanso, para caminar.</div>
     </div>
-    <div class="hint"><a href="#" class="desk-change">¿Tienes mesa elevadora?</a></div>
+    <div class="desk-ask-row"><a href="#" class="desk-change">🪑 ¿Tienes mesa elevadora?</a><button type="button" class="desk-info-btn" id="deskInfoBtn" aria-label="Qué es la mesa elevadora" aria-expanded="false">i</button></div>
+    <p class="hint desk-info hidden" id="deskInfo">Si la tienes, puedes estar de pie y caminar mientras trabajas, y te aviso para alternar sentado y de pie. Lo mismo para la pelota.</p>
     </details>
   </div>
 
@@ -1877,7 +1881,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.03';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.04';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -3863,6 +3867,11 @@ function initScreen() {
   scrStart();
 }
 
+$('deskInfoBtn').addEventListener('click', e => {
+  e.preventDefault();
+  const p = $('deskInfo'), open = p.classList.toggle('hidden') === false;
+  e.currentTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
 document.getElementById('phoneMirror').addEventListener('click', e => {
   const b = e.target.closest('[data-cmd]');
   if (b && b.dataset.cmd) castCommand({ t: 'cmd', c: b.dataset.cmd });
