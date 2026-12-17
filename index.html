@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.16</title>
+<title>Amable PC v3.17</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -71,8 +71,8 @@
   .summary b { color: #f8fafc; }
   details summary { cursor: pointer; color: #4ade80; font-weight: 700; list-style: none; position: relative; padding-right: 28px; min-height: 22px; }
   details summary::-webkit-details-marker { display: none; }
-  details summary::after { content: '▾'; color: #64748b; position: absolute; right: 2px; top: 50%; transform: translateY(-50%); font-size: 2.2rem; line-height: 1; }
-  details[open] summary::after { content: '▴'; }
+  details summary::after { content: '◂'; color: #64748b; position: absolute; right: 2px; top: 50%; transform: translateY(-50%); font-size: 2.2rem; line-height: 1; }
+  details[open] summary::after { content: '▾'; }
   label { display: block; color: #94a3b8; font-size: 0.85rem; font-weight: 600; margin: 14px 0 5px; }
   input[type="number"], input[type="url"], input[type="text"], select { width: 100%; padding: 0.65rem; border-radius: 0.5rem; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1rem; font-family: inherit; }
   input[type="url"] { font-size: 0.85rem; }
@@ -625,8 +625,8 @@
   .mn-det { border: 1px solid #334155; border-radius: 14px; margin-top: 10px; background: rgba(15,23,42,0.55); }
   .mn-det > summary, .mn-sub > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 12px 14px; font-weight: 800; font-size: 15px; color: #F8FAFC; }
   .mn-det > summary::-webkit-details-marker, .mn-sub > summary::-webkit-details-marker { display: none; }
-  .mn-det > summary::after, .mn-sub > summary::after { content: '▾'; color: #94A3B8; transition: transform 0.2s; margin-left: auto; margin-right: 10px; font-size: 68px; line-height: 0; }
-  .mn-det[open] > summary::after, .mn-sub[open] > summary::after { transform: none; }
+  .mn-det > summary::after, .mn-sub > summary::after { content: '◂'; color: #94A3B8; transition: transform 0.2s; margin-left: auto; margin-right: 10px; font-size: 68px; line-height: 0; }
+  .mn-det[open] > summary::after, .mn-sub[open] > summary::after { content: '▾'; transform: none; }
   .mn-body { padding: 0 14px 14px; }
   .mn-sub { border: 1px solid #334155; border-radius: 12px; margin-top: 10px; background: #1E293B; }
   .mn-sub > summary { font-size: 14px; color: #7DD3FC; padding: 10px 12px; }
@@ -1350,7 +1350,7 @@
     <div class="row"><div><button class="btn-sky" id="deskYes">Sí, tengo</button></div><div><button class="btn-outline" id="deskNo">No tengo</button></div></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="ringCard">
     <div class="ring-box">
       <svg width="240" height="240" viewBox="0 0 240 240">
         <circle class="ring-bg" cx="120" cy="120" r="104" fill="none" stroke-width="16"/>
@@ -1408,7 +1408,7 @@
       <div class="hint">Por pasos, al completar el bloque te aviso para sentarte; al acabar el descanso, para caminar.</div></div>
     </div>
     <div class="desk-by-title" id="deskSchedTitle" style="margin-top:14px">🎯 Objetivos de pasos por hora</div>
-    <div class="goal-in"><label for="goal">Meta diaria de pasos</label><input type="number" id="goal" min="500" max="100000" step="500" inputmode="numeric"></div>
+    <div class="goal-in" id="goalRow"><label for="goal">Meta diaria de pasos</label><input type="number" id="goal" min="500" max="100000" step="500" inputmode="numeric"></div>
     <div id="deskSchedSec">
     <label class="check"><input type="checkbox" id="aWalkOn"> Ver los objetivos y avisarme si voy atrasado</label>
     <div class="walk-sched" id="walkSched"></div>
@@ -1894,7 +1894,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.16';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.17';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4963,6 +4963,7 @@ function deskRender() {
     $('deskHasTable').checked = D.has === true; $('deskHasBall').checked = !!D.hasBall;
     $('deskOnRow').classList.toggle('hidden', !alguna);
     $('deskSitRow').classList.toggle('hidden', D.has !== true);
+    $('goalRow').classList.toggle('hidden', D.has !== true); $('ringCard').classList.toggle('hidden', D.has !== true); // sin mesa no hay pasos que contar aquí
     $('deskSchedTitle').classList.toggle('hidden', D.has !== true); $('deskSchedSec').classList.toggle('hidden', D.has !== true); // objetivos por hora: solo con mesa
     $('deskStillRow').classList.toggle('hidden', D.has !== true); $('deskStillSecRow').classList.toggle('hidden', D.has !== true); if (D.has !== true) $('deskInfoStill').classList.add('hidden');
     $('deskBy').classList.toggle('hidden', D.has !== true);
