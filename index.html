@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.26</title>
+<title>Amable PC v3.27</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -524,7 +524,8 @@
   #phoneMirror .scr-desk .desk-btn svg { width: 100%; height: 66px; }
   body.mirror-on .ring-box, body.mirror-on .block-row { display: none !important; }
   /* Cambiar el cuerpo de posición: sin el círculo de pasos ni la franja de bloques; empieza en «Contando siempre…» (los datos siguen en el código) */
-  #ringCard .ring-box { display: none !important; }
+  #ringCard { display: none !important; }
+  .home-bar { width: 100%; box-sizing: border-box; margin: 0 0 10px; }
   body.mirror-on .card:has(.ring-box) { display: none !important; } /* la tarjeta vacía que quedaba debajo de Avisos y voces */
   .pip .scr-stats, .pip .scr-ctrl { border: 0; background: transparent; } /* sin recuadro por fuera */
   .pip .scr-eye.folded > .scr-fold { left: auto; right: 6px; top: 4px; } /* plegado: el botón de desplegar, a la vista */
@@ -1157,6 +1158,18 @@
       <div class="desk-toggle" id="deskToggle"></div>
       <div class="desk-now" id="deskNow"></div>
     </div>
+    <div class="card home-bar hidden" id="homeBar">
+    <div class="block-row">
+      <div class="lbl"><span id="blockNum">Bloque 1</span><span id="blockTxt">0 / 2000</span></div>
+      <div class="scr-seg">
+        <div class="sg-hours"><span style="left:25%" id="pSh1">11 h</span><span style="left:50%" id="pSh2">13 h</span><span style="left:75%" id="pSh3">16 h</span><span style="left:100%" id="pSh4">18 h</span></div>
+        <div class="sg-bar"><div class="sg-fill" id="blockBar"></div>
+          <b style="left:0" id="pSg1">2.000</b><b style="left:25%" id="pSg2">4.000</b><b style="left:50%" id="pSg3">6.000</b><b style="left:75%" id="pSg4">8.000</b>
+          <i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i>
+        </div>
+      </div>
+    </div>
+    </div>
     <div class="focus-row"><button class="quiet-btn" id="quietBtn" aria-pressed="false"></button><button class="steps-snd hidden" id="stepsSnd" aria-label="Sonido de los pasos" title="Sonido de los pasos: tocar para apagarlo">🔊</button></div>
     <button class="home-link" data-go="pc">🖥️ ¿Quieres ver Amable PC en tu ordenador? <span id="homePc"></span></button>
     <div class="home-btns">
@@ -1386,16 +1399,6 @@
         <div class="steps" id="steps">0</div>
         <div class="goal-txt" id="goalTxt">de 8000 pasos</div>
         <div class="pct" id="pct">0%</div>
-      </div>
-    </div>
-    <div class="block-row">
-      <div class="lbl"><span id="blockNum">Bloque 1</span><span id="blockTxt">0 / 2000</span></div>
-      <div class="scr-seg">
-        <div class="sg-hours"><span style="left:25%" id="pSh1">11 h</span><span style="left:50%" id="pSh2">13 h</span><span style="left:75%" id="pSh3">16 h</span><span style="left:100%" id="pSh4">18 h</span></div>
-        <div class="sg-bar"><div class="sg-fill" id="blockBar"></div>
-          <b style="left:0" id="pSg1">2.000</b><b style="left:25%" id="pSg2">4.000</b><b style="left:50%" id="pSg3">6.000</b><b style="left:75%" id="pSg4">8.000</b>
-          <i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i>
-        </div>
       </div>
     </div>
   </div>
@@ -1900,7 +1903,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.26';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.27';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -5009,7 +5012,7 @@ function deskRender() {
     $('deskHasTable').checked = D.has === true; $('deskHasBall').checked = !!D.hasBall;
     $('deskOnRow').classList.toggle('hidden', !alguna);
     $('deskSitRow').classList.toggle('hidden', D.has !== true);
-    $('goalRow').classList.toggle('hidden', D.has !== true); // sin mesa no hay pasos que contar aquí
+    $('goalRow').classList.toggle('hidden', D.has !== true); $('homeBar').classList.toggle('hidden', D.has !== true); // la barra de pasos del inicio, solo con mesa // sin mesa no hay pasos que contar aquí
 
     $('deskStillRow').classList.toggle('hidden', D.has !== true); $('deskStillSecRow').classList.toggle('hidden', D.has !== true); if (D.has !== true) $('deskInfoStill').classList.add('hidden');
     $('deskBy').classList.toggle('hidden', D.has !== true);
