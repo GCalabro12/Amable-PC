@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.22</title>
+<title>Amable PC v3.23</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -817,6 +817,7 @@
   .ws-row.next .ws-s { color: #7DD3FC; }
   .ws-row { cursor: pointer; }
   .ws-row.ws-edit { border-color: #4ADE80; }
+  .ws-row .ws-pen { flex: 0 0 auto; background: none; border: 0; padding: 4px; color: #7DD3FC; cursor: pointer; line-height: 0; }
   .ws-row .ws-in-t { width: 96px; padding: 4px 6px; margin-left: 4px; }
   .ws-row .ws-in-n { width: 90px; padding: 4px 6px; }
   .ws-row .ws-ok { padding: 6px 12px; border-radius: 10px; border: 0; background: #22C55E; color: #052e16; font-weight: 800; }
@@ -1913,7 +1914,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.22';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.23';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4926,7 +4927,7 @@ function walkSchedRender() {
     if (i === walkEditIdx) return `<div class="ws-row ws-edit" data-i="${i}"><span class="ws-t">Antes de las <input type="time" class="ws-in-t" value="${hm(t)}"></span><input type="number" class="ws-in-n" min="100" max="100000" step="100" inputmode="numeric" value="${goal}"><button type="button" class="ws-ok">OK</button></div>`;
     const ok = steps >= goal, late = !ok && m >= t;
     const st = ok ? '✓ hecho' : late ? 'te faltan ' + fmt(goal - steps) : (i === next ? 'siguiente' : '');
-    return `<div class="ws-row${ok ? ' ok' : late ? ' late' : i === next ? ' next' : ''}" data-i="${i}" role="button" tabindex="0"><span class="ws-t">Antes de las ${hm(t)}</span><b>${fmt(goal)}</b><span class="ws-s">${st}</span></div>`;
+    return `<div class="ws-row${ok ? ' ok' : late ? ' late' : i === next ? ' next' : ''}" data-i="${i}" role="button" tabindex="0"><span class="ws-t">Antes de las ${hm(t)}</span><b>${fmt(goal)}</b><span class="ws-s">${st}</span><button type="button" class="ws-pen" aria-label="Editar este objetivo" title="Editar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div>`;
   }).join('');
 }
 // Tocar un objetivo → se puede cambiar la hora y los pasos
