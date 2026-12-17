@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.10</title>
+<title>Amable PC v3.11</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1376,16 +1376,14 @@
 
   <div class="card hidden" id="deskSetCard">
     <details open>
-    <summary>🔔 Avisos de sentado, pelota y de pie</summary>
-    <div class="desk-box" id="deskBoxTable">
-    <div class="desk-by-title">Uso mesa elevadora</div>
+    <summary>🧍 Uso mesa elevadora</summary>
     <div class="desk-item"><label class="check"><input type="checkbox" id="deskHasTable"> Tengo una mesa elevadora</label><button type="button" class="desk-info-btn" data-info="deskInfoTable" aria-label="Qué es la mesa elevadora" aria-expanded="false">i</button></div>
     <p class="hint desk-info hidden" id="deskInfoTable">Si la tienes, puedes estar de pie y caminar mientras trabajas, y te aviso para alternar sentado y de pie.</p>
     <div class="desk-mins" id="deskSitRow"><div><label for="deskSit">¿Cuánto tiempo quieres permanecer sentado en la silla?</label><span><input type="number" id="deskSit" min="5" max="180" inputmode="numeric"><b>MIN</b></span></div></div>
     <div class="desk-item" id="deskStillRow"><label class="check"><input type="checkbox" id="aStillOn"> Avisos al no caminar después de <input type="number" id="aStillSec" class="mini-num" min="20" max="600" step="10" inputmode="numeric"> seg</label><button type="button" class="desk-info-btn" data-info="deskInfoStill" aria-label="Qué es el aviso al no caminar" aria-expanded="false">i</button></div>
     <p class="hint desk-info hidden" id="deskInfoStill">Si llevas un rato caminando y te paras ese tiempo, una voz dice «Recuerda seguir caminando».</p>
     <div class="desk-by" id="deskBy">
-      <div id="deskWalkSec"><div class="desk-by-title" style="margin-top:14px">2. Avisos al caminar en mesa elevadora</div>
+      <div id="deskWalkSec"><div class="desk-by-title" style="margin-top:14px">Avisos al caminar en mesa elevadora</div>
       <label class="check desk-opt"><input type="checkbox" id="deskByMin"> ⏱ ¿Cuánto tiempo quieres permanecer caminando?</label>
       <div class="desk-mins rmin">
         <div id="deskStandCol"><span><input type="number" id="deskStand" min="5" max="180" inputmode="numeric"><b>MIN</b></span></div>
@@ -1396,14 +1394,16 @@
       </div>
       <div class="hint">Por pasos, al completar el bloque te aviso para sentarte; al acabar el descanso, para caminar.</div></div>
     </div>
-    </div>
-    <div class="desk-box" id="deskBoxBall">
-    <div class="desk-by-title">Uso pelota de fútbol</div>
+    </details>
+  </div>
+
+  <div class="card hidden" id="deskBallCard">
+    <details open>
+    <summary>🟠 Uso pelota de fitball</summary>
     <div class="desk-item"><label class="check"><input type="checkbox" id="deskHasBall"> Tengo una pelota para sentarme (fitball)</label><button type="button" class="desk-info-btn" data-info="deskInfoBall" aria-label="Qué es la pelota" aria-expanded="false">i</button></div>
     <p class="hint desk-info hidden" id="deskInfoBall">Sentarte en la pelota obliga a mantener el equilibrio. Si la tienes, te aviso para cambiar a ella y, dentro, te recuerdo moverte.</p>
     <div class="desk-mins" id="deskBallRow"><div><label for="deskBall">¿Cuánto tiempo quieres permanecer sentado en la pelota?</label><span><input type="number" id="deskBall" min="5" max="180" inputmode="numeric"><b>MIN</b></span></div></div>
     <label class="check" id="deskBallTipsRow"><input type="checkbox" id="deskBallTips"> En la pelota, recordarme moverme: 4 avisos repartidos en el tiempo (con 20 min, cada 4 min)</label>
-    </div>
     <div id="deskOnRow"><label class="check"><input type="checkbox" id="deskOn"> Avisarme para alternar sentado, pelota y de pie</label></div>
     </details>
   </div>
@@ -1889,7 +1889,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.10';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.11';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4947,6 +4947,7 @@ function deskRender() {
   $('deskAsk').classList.toggle('hidden', D.has !== null);
   $('deskCard').classList.toggle('hidden', D.has !== true);
   $('deskSetCard').classList.toggle('hidden', D.has === null);
+  $('deskBallCard').classList.toggle('hidden', D.has === null);
   { const alguna = D.has === true || !!D.hasBall; // alternar y avisos de sentado solo si tienes mesa o pelota
     $('deskHasTable').checked = D.has === true; $('deskHasBall').checked = !!D.hasBall;
     $('deskOnRow').classList.toggle('hidden', !alguna);
