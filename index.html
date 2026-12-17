@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.33</title>
+<title>Amable PC v3.35</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -525,6 +525,8 @@
   body.mirror-on .ring-box, body.mirror-on .block-row { display: none !important; }
   /* Cambiar el cuerpo de posición: sin el círculo de pasos ni la franja de bloques; empieza en «Contando siempre…» (los datos siguen en el código) */
   #ringCard { display: none !important; }
+  /* con el PC conectado, el inicio muestra lo mismo que la ventana del PC y sustituye a las tarjetas de siempre */
+  body.mirror-on #homeEye, body.mirror-on #hvSnooze, body.mirror-on #deskCard, body.mirror-on #homeBar { display: none !important; }
   .home-bar { width: 100%; box-sizing: border-box; margin: 0 0 10px; }
   body.mirror-on .card:has(.ring-box) { display: none !important; } /* la tarjeta vacía que quedaba debajo de Avisos y voces */
   .pip .scr-stats, .pip .scr-ctrl { border: 0; background: transparent; } /* sin recuadro por fuera */
@@ -833,6 +835,9 @@
   #vAlert { display: none !important; }
   #homeEye.alert #hvRing { stroke: #facc15; }
   .home-snooze { display: block; margin: 0 auto 8px; padding: 8px 18px; border-radius: 12px; border: 1px solid #38bdf8; background: transparent; color: #7DD3FC; font-weight: 700; }
+  .code-wrap { position: relative; }
+  .code-clear { position: absolute; top: -9px; right: -9px; width: 26px; height: 26px; min-width: 0; padding: 0; margin: 0; border-radius: 50%; border: 2px solid #fff; background: #DC2626; color: #fff; font-size: 14px; font-weight: 800; line-height: 1; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.35); cursor: pointer; }
+  html.claro .code-clear { filter: invert(1) hue-rotate(180deg); } /* en modo claro sigue siendo rojo fuerte */
   hr.sep { border: 0; border-top: 1px solid #334155; margin: 16px -1.2rem; }
   .ws-row .ws-pen { flex: 0 0 auto; background: none; border: 0; padding: 4px; color: #7DD3FC; cursor: pointer; line-height: 0; }
   .ws-row .ws-in-t { width: 96px; padding: 4px 6px; margin-left: 4px; }
@@ -1151,6 +1156,7 @@
     </div>
     <p class="home-sub">Usa tu PC de forma amable contigo</p>
     <p class="home-hello" id="homeHello"></p>
+    <div id="phoneMirror" class="pip hidden"></div>
     <button class="home-eye hidden" id="homeEye" data-go="vista" type="button" aria-label="Próxima visión panorámica">
       <svg viewBox="0 0 340 220" aria-hidden="true">
         <path d="M170 59 C202 59 234 76 248 110 C220 178 120 178 92 110 C106 76 138 59 170 59Z" fill="#0f172a" stroke="#334155" stroke-width="10" stroke-linejoin="round" transform="translate(170 110) scale(1.25) translate(-170 -110)"/>
@@ -1319,7 +1325,7 @@
       <div><b>3.</b> Escríbelo aquí y pulsa <b>Conectar</b>.</div>
     </div>
     <div class="row mt">
-      <div><input type="text" id="castCode" class="code-input" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="Código de la pantalla del PC"></div>
+      <div class="code-wrap"><input type="text" id="castCode" class="code-input" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="Código de la pantalla del PC"><button type="button" class="code-clear hidden" id="castClear" aria-label="Borrar el código" title="Borrar">✕</button></div>
       <div><button class="btn-sky" id="castBtn">Conectar</button></div>
     </div>
     <div class="status" id="castStatus"></div>
@@ -1387,7 +1393,6 @@
     <button class="install hidden" id="installBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>Instalar</button>
   </header>
   <button class="how-btn" data-how="pasos">ℹ️ Cómo funciona</button>
-  <div id="phoneMirror" class="pip hidden"></div>
 
   <!-- Mesa elevadora: primero se pregunta; con mesa → sentado / de pie; sin mesa → pausas para caminar -->
   <div class="card hidden" id="deskAsk">
@@ -1921,7 +1926,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.33';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.35';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -6206,6 +6211,12 @@ function homeOrderInit() {
   focusRender(); setInterval(() => { focusRender(); if (!REMOTE) focusTick(); }, 1000);
   // mesa elevadora y aviso de fin de jornada
   deskBind(); walkSchedBind();
+  { // cruz roja a la derecha del código de 4 números: borra todo y deja escribir de nuevo
+    const cc = $('castCode'), cx = $('castClear');
+    const sync = () => cx.classList.toggle('hidden', !cc.value);
+    cc.addEventListener('input', sync); cx.addEventListener('click', () => { cc.value = ''; sync(); cc.focus(); });
+    setInterval(sync, 700); sync();
+  }
   $('statRange').addEventListener('change', () => { statRange = Number($('statRange').value) || 7; renderChart(); });
   $('homeEye').addEventListener('click', e => { if (vAlerting && !vBreakEnd) { e.stopImmediatePropagation(); $('vStartBreak').click(); } }, true); // con el aviso puesto, tocar el ojo empieza la pausa
   $('hvSnooze').addEventListener('click', () => $('vSnooze').click());
