@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.36</title>
+<title>Amable PC v3.37</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -838,7 +838,11 @@
   .code-wrap { position: relative; }
   .code-clear { position: absolute; top: -9px; right: -9px; width: 26px; height: 26px; min-width: 0; padding: 0; margin: 0; border-radius: 50%; border: 2px solid #fff; background: #DC2626; color: #fff; font-size: 14px; font-weight: 800; line-height: 1; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.35); cursor: pointer; }
   html.claro .code-clear { filter: invert(1) hue-rotate(180deg); } /* en modo claro sigue siendo rojo fuerte */
+  .chart { padding-left: 34px; box-sizing: border-box; }
   .chart .bar-col { min-width: 0; }
+  .chart .bar-lbl { height: 13px; line-height: 13px; margin-top: 5px; }
+  .chart .y-lbl { position: absolute; left: 0; width: 30px; text-align: right; font-size: .6rem; line-height: 12px; color: #94a3b8; font-variant-numeric: tabular-nums; }
+  .chart .avg-line { position: absolute; left: 34px; right: 0; border-top: 1.5px dashed #a78bfa; pointer-events: none; }
   .chart-groups { display: grid; margin-top: 2px; }
   .chart-groups.hidden { display: none; }
   .chart-groups .grp { min-width: 0; text-align: center; }
@@ -1576,7 +1580,7 @@
     <div class="chart-groups hidden" id="chartGroups"></div>
     <div class="summary">
       <span>Total: <b id="weekTotal">0</b></span>
-      <span>Media: <b id="weekAvg">0</b>/día</span>
+      <span style="color:#a78bfa">Media: <b id="weekAvg">0</b>/día</span>
       <span>Metas: <b id="weekMet">0</b>/<b id="weekN">7</b></span>
     </div>
     </details>
@@ -1933,7 +1937,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.36';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.37';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -2749,14 +2753,17 @@ function renderChart() {
   }
   const H = N <= 7 ? 140 : 190; // mes, trimestre y año: la ventana es más alta
   const usable = H - 32; // alto del gráfico menos etiquetas
-  const max = Math.max(goal * 1.1, ...cols.map(x => x.v), 1);
+  const max = Math.max(1000, Math.ceil(Math.max(...cols.map(x => x.v), 1) / 1000) * 1000); // tope del eje, redondeado a miles
   const showVal = cols.length <= 13;
   const dense = cols.length > 13;
+  const total = days.reduce((a, x) => a + x.steps, 0), avg = total / N;
+  const axK = v => (v >= 1000 ? (v / 1000).toFixed(1).replace('.0', '').replace('.', ',') + 'k' : String(Math.round(v)));
   const fmtK = v => v ? (v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + 'k' : Math.round(v)) : '';
   const gap = dense ? 2 : cols.length > 9 ? 3 : 8;
   $('chart').style.height = H + 'px'; $('chart').style.gap = gap + 'px';
   $('chart').innerHTML =
-    `<div class="goal-line" style="bottom:${18 + usable * goal / max}px"></div>` +
+    `<div class="y-lbl" style="bottom:${18 + usable - 6}px">${axK(max)}</div><div class="y-lbl" style="bottom:${18 + usable / 2 - 6}px">${axK(max / 2)}</div>` +
+    `<div class="avg-line" style="bottom:${18 + usable * avg / max}px"></div>` +
     cols.map(x => `
       <div class="bar-col">
         <div class="bar-val" style="${cols.length > 9 ? 'font-size:.55rem;' : ''}">${showVal ? fmtK(x.v) : ''}</div>
@@ -2768,13 +2775,12 @@ function renderChart() {
   if (N > 7) {
     const groups = [];
     cols.forEach(c => { const l = groups[groups.length - 1]; if (l && l.g === c.g) l.n++; else groups.push({ g: c.g, gl: c.gl, n: 1 }); });
-    gbox.style.gridTemplateColumns = `repeat(${cols.length}, 1fr)`; gbox.style.gap = '0 ' + gap + 'px';
+    gbox.style.paddingLeft = '34px'; gbox.style.gridTemplateColumns = `repeat(${cols.length}, 1fr)`; gbox.style.gap = '0 ' + gap + 'px';
     gbox.innerHTML = groups.map(g => `<div class="grp" style="grid-column: span ${g.n}"><i></i><span>${g.n < 3 && g.gl.length > 4 ? g.gl.slice(0, 3) : g.gl}</span></div>`).join('');
     gbox.classList.remove('hidden');
   } else gbox.classList.add('hidden');
-  const total = days.reduce((a, x) => a + x.steps, 0);
   $('weekTotal').textContent = fmt(total);
-  $('weekAvg').textContent = fmt(total / N);
+  $('weekAvg').textContent = fmt(avg);
   $('weekMet').textContent = days.filter(x => x.steps >= goal).length;
   $('weekN').textContent = N;
 }
