@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.17</title>
+<title>Amable PC v3.18</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1894,7 +1894,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.17';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.18';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4021,7 +4021,7 @@ function navbarSet(id) {
   document.body.classList.toggle('has-nav', !!on);
   if (!on) return;
   const names = { vista: 'Visión panorámica', pc: 'En tu ordenador', bloques: 'Bloques', agua: 'Agua y movimiento',
-    app: desk().has === true ? 'Cambiar el cuerpo de posición' : 'Pasos en tu jornada' };
+    app: 'Cambiar el cuerpo de posición' };
   $('navTitle').textContent = names[id] || '';
   navFit();
 }
@@ -4466,7 +4466,7 @@ function authInit() {
 function homeStepsRender() {
   if (!$('homeSteps')) return;
   const D = desk();
-  const h3 = document.querySelector('.home-btn.pasos h3'); if (h3) h3.textContent = D.has === true ? 'Cambiar el cuerpo de posición' : 'Pasos en tu jornada';
+  const h3 = document.querySelector('.home-btn.pasos h3'); if (h3) h3.textContent = 'Cambiar el cuerpo de posición';
   if (!$('app').classList.contains('hidden')) navbarSet('app'); // si cambia la respuesta de la mesa elevadora
   $('homeSteps').textContent = fmt(today().steps) + ' pasos hoy' + (D.has === true ? (D.mode === 'stand' ? ' - de pie' : D.mode === 'ball' ? ' - en la pelota' : ' - sentado') : '') + restStatus();
 }
@@ -5335,7 +5335,7 @@ const HOW = {
     'Si no la haces, te lo recuerdo cada 3 minutos (hasta 5 veces), con la voz y una cuenta atrás pequeña en la ventana del PC.',
     'Los tiempos se cambian en <b>Programar los cronómetros</b>. El cierre de jornada y los ojos de noche se programan en el menú, en <b>Avisos</b>.',
     'Si tienes el PC conectado, los avisos salen por el ordenador.']],
-  pasos: ['👣 Pasos en tu jornada', 'Cuenta tus pasos con el teléfono y te ayuda a moverte más.', [
+  pasos: ['👣 Cambiar el cuerpo de posición', 'Cuenta tus pasos con el teléfono y te ayuda a moverte más.', [
     'Pulsa <b>Empezar a contar</b> y lleva el móvil encima (bolsillo o mano). Usa el acelerómetro y empieza a sumar tras 4 pasos seguidos.',
     'En el navegador solo cuenta con la app abierta y la pantalla encendida. La <b>app Android</b> cuenta siempre, también con la pantalla apagada, y te avisa en voz alta.',
     'Verás tus pasos de hoy, y cuánto te falta para tu meta (se cambia en «Meta de pasos diarios»).',
