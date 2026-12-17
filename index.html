@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.94</title>
+<title>Amable PC v3.95</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -589,7 +589,7 @@
   /* cada sección, con su color */
   #vista .back, #pc .back { background: #0284c7; }
   #bloques .back { background: #CA8A04; }
-  #app .back { background: #16a34a; }
+  #app .back { background: #2F7A52; }
   #agua .back { background: #0D9488; }
   /* barra de arriba: Grow Panel a la izquierda, versión en el centro y menú a la derecha */
   .topbar { position: fixed; top: 0; left: 0; right: 0; height: 46px; z-index: 40; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 4px 10px; pointer-events: none; }
@@ -1040,7 +1040,7 @@
   html.claro .nav-back { filter: invert(1) hue-rotate(180deg); } /* en modo claro sigue azul oscuro */
   /* Cada pantalla tiene el color de su botón: el fondo, y la barra de arriba un tono más oscuro */
   html[data-sec="vista"], html[data-sec="pc"] { --sec: #0369A1; --sec-dk: #075985; }
-  html[data-sec="pasos"] { --sec: #15803D; --sec-dk: #166534; }
+  html[data-sec="pasos"] { --sec: #2B5E43; --sec-dk: #214A35; }
   html[data-sec="bloques"] { --sec: #B45309; --sec-dk: #92400E; }
   html[data-sec="agua"] { --sec: #0F766E; --sec-dk: #115E59; }
   html[data-sec="focus"] { --sec: #B91C1C; --sec-dk: #991B1B; }
@@ -1868,7 +1868,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.94';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.95';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
