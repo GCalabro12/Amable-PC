@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.29</title>
+<title>Amable PC v3.30</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1456,6 +1456,7 @@
     <div class="desk-by-title">🔔 Voz de pasos</div>
     <label class="check"><input type="checkbox" id="aVoice"> Aviso por voz cada 500 pasos</label>
     <div style="display:none"><label for="aEvery">Cada</label><select id="aEvery"><option value="250">250 pasos</option><option value="500">500 pasos</option><option value="1000">1000 pasos</option></select></div>
+    <div style="display:none">
     <label for="aSound">Sonido</label>
     <select id="aSound">
       <option value="campana">🔔 Campanita</option>
@@ -1464,11 +1465,12 @@
       <option value="ninguno">🔇 Ninguno</option>
     </select>
     <div class="row mt"><div><button class="btn-outline" id="aTest">Probar aviso</button></div></div>
+    </div>
     <hr class="sep">
     <div class="desk-by-title">🎉 Celebración de bloques</div>
     <label class="check"><input type="checkbox" id="aBlockOn"> Celebrar cada bloque de pasos conseguido</label>
     <div style="display:none"><input type="number" id="aBlock" min="500" max="20000" step="500" inputmode="numeric"><input type="url" id="aCelUrl"></div>
-    <div class="row mt"><div><button class="btn-outline" id="aTestCele">Probar celebración</button></div></div>
+    <div style="display:none"><button class="btn-outline" id="aTestCele">Probar celebración</button></div>
     <hr class="sep">
     <div class="desk-by-title sum-flex-wrap"><div class="sum-flex"><span class="grow">🎵 Música para caminar</span><span class="music-time" id="musicTime">--:--</span><button class="mini-play" id="mPlayMini" aria-label="Reproducir"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div></div>
     <div class="music-title" id="musicTitle">Cargando música…</div>
@@ -1909,7 +1911,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.29';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.30';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
