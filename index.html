@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.40</title>
+<title>Amable PC v3.41</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1937,7 +1937,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.40';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.41';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4681,11 +4681,27 @@ function noiseLayer(c, dest, type, freq, q, level) { // ruido filtrado en bucle 
   src.start(c.currentTime + 0.01, Math.random() * 3);
   return { src, g };
 }
+// Grabación real de bosque (bosque-pausa.mp3, de Pixabay): se carga una vez y se repite en bucle
+let bosqueBuf = null, bosqueLoading = false;
+function bosqueLoad(c) {
+  if (bosqueBuf || bosqueLoading || !c) return;
+  bosqueLoading = true;
+  fetch('bosque-pausa.mp3', { cache: 'force-cache' }).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(b => c.decodeAudioData(b)).then(d => { bosqueBuf = d; }).catch(() => {}).finally(() => { bosqueLoading = false; });
+}
 function startRelax() {
   const c = audio(); if (!c) return;
   stopRelax();
   if (pcLinked()) return; // con el PC conectado, el bosque suena en el PC (scrRelaxSync), como los demás avisos
   const master = c.createGain(); master.gain.value = rlVol; master.connect(avOut() || c.destination);
+  bosqueLoad(c);
+  if (bosqueBuf) { // grabación real en bucle
+    const src = c.createBufferSource(); src.buffer = bosqueBuf; src.loop = true;
+    const g = c.createGain(); g.gain.value = 1.2 * RELAX_VOL * 0.4;
+    src.connect(g).connect(master); src.start(c.currentTime + 0.02);
+    relax = { master, a: null, b: null, s: null, nodes: [src] };
+    return;
+  }
   const nodes = [];
   // arroyo: ruido medio-agudo constante con un vaivén lento
   const brook = noiseLayer(c, master, 'bandpass', 1100, 0.7, 0.06 * RELAX_VOL); nodes.push(brook.src);
