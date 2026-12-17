@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.14</title>
+<title>Amable PC v3.15</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1376,7 +1376,7 @@
 
   <div class="card hidden" id="deskSetCard">
     <details open>
-    <summary>🧍 Uso mesa elevadora</summary>
+    <summary>🧍 USO MESA ELEVADORA</summary>
     <div class="desk-item"><label class="check"><input type="checkbox" id="deskHasTable"> Tengo una mesa elevadora</label><button type="button" class="desk-info-btn" data-info="deskInfoTable" aria-label="Qué es la mesa elevadora" aria-expanded="false">i</button></div>
     <p class="hint desk-info hidden" id="deskInfoTable">Si la tienes, puedes estar de pie y caminar mientras trabajas, y te aviso para alternar sentado y de pie.</p>
     <div class="desk-mins" id="deskSitRow"><div><label for="deskSit">¿Cuánto tiempo quieres permanecer sentado en la silla?</label><span><input type="number" id="deskSit" min="5" max="180" inputmode="numeric"><b>MIN</b></span></div></div>
@@ -1395,12 +1395,19 @@
       </div>
       <div class="hint">Por pasos, al completar el bloque te aviso para sentarte; al acabar el descanso, para caminar.</div></div>
     </div>
+    <div class="desk-by-title" id="deskSchedTitle" style="margin-top:14px">🎯 Objetivos de pasos por hora</div>
+    <div class="goal-in"><label for="goal">Meta diaria de pasos</label><input type="number" id="goal" min="500" max="100000" step="500" inputmode="numeric"></div>
+    <div id="deskSchedSec">
+    <label class="check"><input type="checkbox" id="aWalkOn"> Ver los objetivos y avisarme si voy atrasado</label>
+    <div class="walk-sched" id="walkSched"></div>
+    <div class="hint" id="walkSchedHint">Si a esas horas voy por debajo, me lo dice en voz alta.</div>
+    </div>
     </details>
   </div>
 
   <div class="card hidden" id="deskBallCard">
     <details open>
-    <summary>🟠 Uso pelota de fitball</summary>
+    <summary>🟠 USO PELOTA DE FITBALL</summary>
     <div class="desk-item"><label class="check"><input type="checkbox" id="deskHasBall"> Tengo una pelota para sentarme (fitball)</label><button type="button" class="desk-info-btn" data-info="deskInfoBall" aria-label="Qué es la pelota" aria-expanded="false">i</button></div>
     <p class="hint desk-info hidden" id="deskInfoBall">Sentarte en la pelota obliga a mantener el equilibrio. Si la tienes, te aviso para cambiar a ella y, dentro, te recuerdo moverte.</p>
     <div class="desk-mins" id="deskBallRow"><div><label for="deskBall">¿Cuánto tiempo quieres permanecer sentado en la pelota?</label><span><input type="number" id="deskBall" min="5" max="180" inputmode="numeric"><b>MIN</b></span></div></div>
@@ -1444,15 +1451,6 @@
     </details>
   </div>
 
-  <div class="card" id="walkSchedCard">
-    <details open>
-    <summary>🎯 Objetivos de pasos por hora</summary>
-    <div class="goal-in"><label for="goal">Meta diaria de pasos</label><input type="number" id="goal" min="500" max="100000" step="500" inputmode="numeric"></div>
-    <label class="check"><input type="checkbox" id="aWalkOn"> Ver los objetivos y avisarme si voy atrasado</label>
-    <div class="walk-sched" id="walkSched"></div>
-    <div class="hint" id="walkSchedHint">Si a esas horas voy por debajo, me lo dice en voz alta.</div>
-    </details>
-  </div>
 
 
   <div class="card">
@@ -1884,7 +1882,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.14';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.15';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4947,6 +4945,7 @@ function deskRender() {
     $('deskHasTable').checked = D.has === true; $('deskHasBall').checked = !!D.hasBall;
     $('deskOnRow').classList.toggle('hidden', !alguna);
     $('deskSitRow').classList.toggle('hidden', D.has !== true);
+    $('deskSchedTitle').classList.toggle('hidden', D.has !== true); $('deskSchedSec').classList.toggle('hidden', D.has !== true); // objetivos por hora: solo con mesa
     $('deskStillRow').classList.toggle('hidden', D.has !== true); $('deskStillSecRow').classList.toggle('hidden', D.has !== true); if (D.has !== true) $('deskInfoStill').classList.add('hidden');
     $('deskBy').classList.toggle('hidden', D.has !== true);
     $('deskBallRow').classList.toggle('hidden', !D.hasBall); $('deskBallTipsRow').classList.toggle('hidden', !D.hasBall); }
