@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.95</title>
+<title>Amable PC v3.96</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -505,10 +505,15 @@
   .scr-quiet.on { background: #B91C1C; border-color: #B91C1C; color: #fff; }
   #sQuiet:not(.on) { background: rgba(34,197,94,0.16); border: 1px solid #22C55E; color: #4ADE80; } /* activados: en verde */
   /* móvil conectado al PC: el panel de la ventana flotante, arriba de los botones de la app */
-  #phoneMirror { margin: 8px 0 12px; }
+  #phoneMirror { margin: 8px 0 12px; color: #F8FAFC; }
   #phoneMirror.hidden { display: none; }
   #phoneMirror .scr-panel { position: relative; top: auto; right: auto; bottom: auto; left: auto; width: auto; padding: 0; margin: 0; overflow: visible; }
   #phoneMirror .scr-brand, #phoneMirror .scr-ctrl, #phoneMirror .scr-grip, #phoneMirror .scr-fold, #phoneMirror #sBattBox, #phoneMirror #sEyeBatt { display: none !important; }
+  #phoneMirror .eye-circ, #phoneMirror #sEyeLid { display: none !important; }
+  #phoneMirror .eye-oval { display: inline !important; } /* el aro azul de la cuenta atrás, como en la ventana flotante */
+  html.claro #phoneMirror { filter: invert(1) hue-rotate(180deg); } /* el panel se ve oscuro como en la ventana flotante, también con el tema claro */
+  #phoneMirror .scr-eye-lbl { color: #14532d; font-weight: 700; }
+  #phoneMirror .scr-btn.ghost { color: #14532d; border-color: #14532d; }
   #phoneMirror #sDeskCnt { pointer-events: none; }
   #phoneMirror .scr-desk { display: flex; gap: 6px; width: 100%; }
   #phoneMirror .scr-desk .desk-btn { flex: 1; max-width: none; padding: 4px 6px; }
@@ -1053,7 +1058,7 @@
   html[data-sec] .how-btn { color: #fff; background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.6); } /* «Cómo funciona» legible sobre el color */
   /* Modo claro: el filtro invierte y gira el tono, así que estos son los colores previos (salen como los de arriba) */
   html.claro[data-sec="vista"], html.claro[data-sec="pc"] { --sec: #53B9F1; --sec-dk: #71C3EF; }
-  html.claro[data-sec="pasos"] { --sec: #4BB673; --sec-dk: #74C392; }
+  html.claro[data-sec="pasos"] { --sec: #062710; --sec-dk: #74C392; } /* fondo verde muy claro (el tema claro invierte los colores) */
   html.claro[data-sec="bloques"] { --sec: #EE8D43; --sec-dk: #F5A371; }
   html.claro[data-sec="agua"] { --sec: #4FB6AE; --sec-dk: #76C3BE; }
   html.claro[data-sec="focus"] { --sec: #FF9F8C; --sec-dk: #FFA693; }
@@ -1868,7 +1873,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.95';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.96';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
