@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.30</title>
+<title>Amable PC v3.31</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1473,6 +1473,8 @@
     <div style="display:none"><button class="btn-outline" id="aTestCele">Probar celebración</button></div>
     <hr class="sep">
     <div class="desk-by-title sum-flex-wrap"><div class="sum-flex"><span class="grow">🎵 Música para caminar</span><span class="music-time" id="musicTime">--:--</span><button class="mini-play" id="mPlayMini" aria-label="Reproducir"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div></div>
+    <p class="hint hidden" id="musicPcMsg">La música se gestiona y se oirá desde el PC, porque ahora lo tienes conectado.</p>
+    <div id="musicLocal">
     <div class="music-title" id="musicTitle">Cargando música…</div>
     <input type="range" id="mSeek" min="0" max="100" value="0" step="1" aria-label="Posición">
     <div class="music-ctrls mt">
@@ -1486,6 +1488,7 @@
     <label class="check hidden" id="deskMusicLbl"><input type="checkbox" id="deskMusic"> Con mesa elevadora: suena de pie y se para al sentarme</label>
     </div>
     <div class="hint">Se repite en bucle: al terminar vuelve a empezar. Recuerda por dónde iba.</div>
+    </div>
     <button class="link-btn" id="mShow">Ver vídeo / cambiar música</button>
     <div id="mLinkBox" class="hidden">
       <label for="mUrl">Enlace de YouTube</label>
@@ -1911,7 +1914,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.30';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.31';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -6227,6 +6230,13 @@ function initApp() {
   drawSignal();
   setInterval(render, 30000); // cambio de día a medianoche
   setInterval(() => { if (!$('home').classList.contains('hidden')) homeVistaRender(); }, 1000);
+  // Música para caminar: con el PC conectado, la música se gestiona desde el PC (queda solo «Ver vídeo / cambiar música»)
+  const musicPcSync = () => {
+    const pc = !SCREEN && !REMOTE && !!(conn && conn.open);
+    $('musicLocal').classList.toggle('hidden', pc); $('musicPcMsg').classList.toggle('hidden', !pc);
+    $('mPlayMini').classList.toggle('hidden', pc); $('musicTime').classList.toggle('hidden', pc);
+  };
+  musicPcSync(); setInterval(musicPcSync, 1000);
   $('apkLink').href = APK_URL;
   if (!NATIVE && /Android/i.test(navigator.userAgent)) $('apkCard').classList.remove('hidden');
   if (NATIVE) { initNative(); return; }
