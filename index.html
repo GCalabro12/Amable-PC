@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.15</title>
+<title>Amable PC v3.16</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -522,7 +522,7 @@
   #phoneMirror .scr-desk { display: flex; gap: 6px; width: 100%; }
   #phoneMirror .scr-desk .desk-btn { flex: 1; max-width: none; padding: 4px 6px; }
   #phoneMirror .scr-desk .desk-btn svg { width: 100%; height: 66px; }
-  body.mirror-on .ring-box, body.mirror-on .block-row, body.mirror-on #deskCard { display: none !important; }
+  body.mirror-on .ring-box, body.mirror-on .block-row { display: none !important; }
   body.mirror-on .card:has(.ring-box) { display: none !important; } /* la tarjeta vacía que quedaba debajo de Avisos y voces */
   .pip .scr-stats, .pip .scr-ctrl { border: 0; background: transparent; } /* sin recuadro por fuera */
   .pip .scr-eye.folded > .scr-fold { left: auto; right: 6px; top: 4px; } /* plegado: el botón de desplegar, a la vista */
@@ -760,6 +760,11 @@
   .desk-info { margin: 0 0 6px; }
   .desk-box { border: 1px solid #334155; border-radius: 14px; padding: 10px 12px; margin: 10px 0; }
   .desk-item { display: flex; align-items: center; gap: 8px; }
+  /* inicio: la cuenta atrás de la visión panorámica y la tarjeta sentado / pelota / de pie */
+  .home-vista { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 10px; padding: 12px 16px; border: 2px solid #38bdf8; color: #e2e8f0; font-weight: 700; text-align: left; cursor: pointer; }
+  .home-vista .hv-time { font-size: 1.8rem; font-weight: 800; color: #38bdf8; font-variant-numeric: tabular-nums; }
+  .home-desk { width: 100%; box-sizing: border-box; margin: 0 0 10px; text-align: center; }
+  .home-desk h2 { font-size: 1rem; margin: 0 0 8px; }
   .desk-item .check { flex: 1; }
   input[type="number"].mini-num { width: 64px; display: inline-block; padding: 2px 6px; margin: 0 4px; vertical-align: middle; }
   .desk-now small { display: block; font-weight: 500; color: #94A3B8; font-size: 0.85rem; }
@@ -1119,6 +1124,12 @@
     </div>
     <p class="home-sub">Usa tu PC de forma amable contigo</p>
     <p class="home-hello" id="homeHello"></p>
+    <button class="card home-vista hidden" id="homeEye" data-go="vista" type="button"><span class="hv-lbl" id="hvLbl">👁 Próxima visión panorámica</span><span class="hv-time" id="hvTime">20:00</span></button>
+    <div class="card hidden home-desk" id="deskCard">
+      <h2 id="deskCardTitle">🧍 Sentado / de pie</h2>
+      <div class="desk-toggle" id="deskToggle"></div>
+      <div class="desk-now" id="deskNow"></div>
+    </div>
     <div class="focus-row"><button class="quiet-btn" id="quietBtn" aria-pressed="false"></button><button class="steps-snd hidden" id="stepsSnd" aria-label="Sonido de los pasos" title="Sonido de los pasos: tocar para apagarlo">🔊</button></div>
     <button class="home-link" data-go="pc">🖥️ ¿Quieres ver Amable PC en tu ordenador? <span id="homePc"></span></button>
     <div class="home-btns">
@@ -1164,25 +1175,8 @@
   </div>
   <div class="card">
     <details open>
-    <summary>⚙ Ajustes de la visión y movimiento</summary>
+    <summary>👁 Visión panorámica</summary>
     <div class="vsec">
-      <h3>🤸 Pausas de movimiento</h3>
-      <button class="btn-outline mt" id="vMoveOn"></button>
-      <details open style="margin-top:12px">
-        <summary>Ajustes de la pausa de movimiento</summary>
-        <div class="row">
-          <div><label for="vMoveEvery">Cada (minutos)</label><input type="number" id="vMoveEvery" min="20" max="240" inputmode="numeric"></div>
-          <div><label for="vMoveDur">Duración (minutos)</label><input type="number" id="vMoveDur" min="1" max="15" inputmode="numeric"></div>
-        </div>
-        <div class="hint">Cuando toca, la visión panorámica se convierte en una pausa de movimiento: estiramientos, manos y muñecas, piernas o caminar (en la mesa elevadora o por casa).</div>
-        <label for="vWalkRest">Pedir la pausa de movimiento solo si llevas sentado al menos (minutos; 0 = sin esperar)</label>
-        <input type="number" id="vWalkRest" min="0" max="120" inputmode="numeric">
-        <div class="hint">No te pide levantarte si estás caminando o de pie: cuenta el tiempo desde la última vez que diste un paso (o estuviste de pie).</div>
-      </details>
-      <button class="btn-outline mt" id="vTestMove">Probar pausa de movimiento</button>
-    </div>
-    <div class="vsec">
-      <h3>👁 Visión panorámica</h3>
       <button class="btn-outline mt" id="vVistaOn"></button>
       <details open style="margin-top:12px">
         <summary>Ajustes de la visión panorámica</summary>
@@ -1199,6 +1193,29 @@
       <button class="btn-outline mt" id="vTest">Probar visión panorámica</button>
     </div>
     <div class="hint" style="margin-top:14px">El aviso de <b>fin de jornada</b> y los <b>ojos de noche</b> se programan en el menú ☰, en <b>Avisos</b>.</div>
+    </details>
+  </div>
+  <div class="card" id="vMoveCard">
+    <details open>
+    <summary>🤸 Pausas de movimiento</summary>
+    <p class="hint hidden" id="vMoveDeskMsg">No se activa porque tienes mesa elevadora. Para activarlo, desactiva la opción «Tengo una mesa elevadora» en Cambiar el cuerpo de posición.</p>
+    <div id="vMoveBody">
+    <div class="vsec">
+      <button class="btn-outline mt" id="vMoveOn"></button>
+      <details open style="margin-top:12px">
+        <summary>Ajustes de la pausa de movimiento</summary>
+        <div class="row">
+          <div><label for="vMoveEvery">Cada (minutos)</label><input type="number" id="vMoveEvery" min="20" max="240" inputmode="numeric"></div>
+          <div><label for="vMoveDur">Duración (minutos)</label><input type="number" id="vMoveDur" min="1" max="15" inputmode="numeric"></div>
+        </div>
+        <div class="hint">Cuando toca, la visión panorámica se convierte en una pausa de movimiento: estiramientos, manos y muñecas, piernas o caminar (en la mesa elevadora o por casa).</div>
+        <label for="vWalkRest">Pedir la pausa de movimiento solo si llevas sentado al menos (minutos; 0 = sin esperar)</label>
+        <input type="number" id="vWalkRest" min="0" max="120" inputmode="numeric">
+        <div class="hint">No te pide levantarte si estás caminando o de pie: cuenta el tiempo desde la última vez que diste un paso (o estuviste de pie).</div>
+      </details>
+      <button class="btn-outline mt" id="vTestMove">Probar pausa de movimiento</button>
+    </div>
+    </div>
     </details>
   </div>
 </div>
@@ -1331,11 +1348,6 @@
     <h2>🪑 ¿Tienes mesa elevadora?</h2>
     <p class="note">Si la tienes, puedes estar de pie o caminar mientras trabajas, y te aviso para alternar sentado y de pie. Si no, te propongo pausas para caminar hasta tu meta de pasos.</p>
     <div class="row"><div><button class="btn-sky" id="deskYes">Sí, tengo</button></div><div><button class="btn-outline" id="deskNo">No tengo</button></div></div>
-  </div>
-  <div class="card hidden" id="deskCard">
-    <h2 id="deskCardTitle">🧍 Sentado / de pie</h2>
-    <div class="desk-toggle" id="deskToggle"></div>
-    <div class="desk-now" id="deskNow"></div>
   </div>
 
   <div class="card">
@@ -1882,7 +1894,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.15';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.16';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4566,6 +4578,7 @@ function vistaNotify(pending) {
 function vistaSyncToggles() {
   const V = db.vista;
   if ($('vMoveOn')) $('vMoveOn').textContent = V.moveOn ? '✅ Activada · pulsa para desactivar' : '⛔ Desactivada · pulsa para activar';
+  if ($('vMoveDeskMsg')) { const m = desk().has === true; $('vMoveDeskMsg').classList.toggle('hidden', !m); $('vMoveBody').classList.toggle('hidden', m); } // con mesa elevadora no hay pausas de movimiento
   if ($('vVistaOn')) $('vVistaOn').textContent = V.active ? '✅ Activada · pulsa para desactivar' : '⛔ Desactivada · pulsa para activar';
 }
 function vistaStart() {
@@ -4585,7 +4598,7 @@ function vistaStop() {
 function vistaIsMove() {
   const V = db.vista;
   // con mesa elevadora y sentado, la pausa que toca es siempre la de visión panorámica (de pie ya te estás moviendo)
-  if (!vForceMove && desk().has === true && desk().mode !== 'stand') return false;
+  if (!vForceMove && desk().has === true) return false; // con mesa elevadora ya alternas de pie: sin pausas de movimiento
   // la pausa de movimiento solo se pide si llevas al menos «walkRest» minutos sentado (sin dar pasos ni estar de pie)
   if (V.walkRest > 0 && V.lastWalkEnd && Date.now() - V.lastWalkEnd < V.walkRest * 60000) return false;
   if (vForceMove) return true; // al terminar el modo concentración
@@ -4596,7 +4609,7 @@ function vistaIsMove() {
 // ¿La próxima pausa será de movimiento? (misma regla que vistaIsMove, mirada en el momento en que toque)
 function vistaNextIsMove() {
   const V = db.vista; if (!V.moveOn || !V.lastMove) return false;
-  if (desk().has === true && desk().mode !== 'stand') return false; // misma regla que vistaIsMove: sentado en la mesa, visión panorámica
+  if (desk().has === true) return false; // misma regla que vistaIsMove: sentado en la mesa, visión panorámica
   const at = V.active && V.nextAt > Date.now() ? V.nextAt : Date.now();
   if (V.walkRest > 0 && V.lastWalkEnd && at - V.lastWalkEnd < V.walkRest * 60000) return false;
   return at - V.lastMove >= (V.moveEvery - 1) * 60000;
@@ -4759,6 +4772,11 @@ function vistaTick() {
   $('vCount').textContent = mmss(left);
   const nextMove = V.active && (vAlerting ? vAlertMove : vBreakEnd ? vBreakMove : vistaNextIsMove());
   document.querySelector('#vista .eye-box').classList.toggle('move', !!nextMove);
+  if ($('homeEye')) { // inicio: solo si la visión panorámica está activada
+    $('homeEye').classList.toggle('hidden', !V.active);
+    $('hvTime').textContent = mmss(left);
+    $('hvLbl').textContent = vAlerting ? '👁 ¡Toca la pausa!' : vBreakEnd ? '👁 En la pausa' : '👁 Próxima visión panorámica';
+  }
   $('vCountLbl').textContent = V.active ? (nextMove ? 'hasta la próxima pausa de movimiento' : 'hasta la próxima pausa') : 'cada ' + V.every + ' minutos';
   const EYE_C = 2 * Math.PI * 78;
   $('vRing').style.strokeDasharray = EYE_C;
