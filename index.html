@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.32</title>
+<title>Amable PC v3.33</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1554,12 +1554,18 @@
 
   <div class="card mt">
     <details open>
-    <summary>📊 Últimos 7 días</summary>
+    <summary>📊 Estadísticas sobre pasos recorridos</summary>
+    <select id="statRange" aria-label="Periodo">
+      <option value="7">Últimos 7 días</option>
+      <option value="30">Último mes</option>
+      <option value="90">Último trimestre</option>
+      <option value="365">Último año</option>
+    </select>
     <div class="chart mt" id="chart"></div>
     <div class="summary">
       <span>Total: <b id="weekTotal">0</b></span>
       <span>Media: <b id="weekAvg">0</b>/día</span>
-      <span>Metas: <b id="weekMet">0</b>/7</span>
+      <span>Metas: <b id="weekMet">0</b>/<b id="weekN">7</b></span>
     </div>
     </details>
   </div>
@@ -1915,7 +1921,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.32';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.33';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -2699,28 +2705,47 @@ function render() {
   sendState();
 }
 
+let statRange = 7;
+// Estadísticas de pasos: 7 días (barras por día), mes (por día), trimestre (media por semana) y año (media por mes)
 function renderChart() {
-  const goal = db.settings.goal, days = [];
-  for (let i = 6; i >= 0; i--) {
+  const goal = db.settings.goal, N = statRange, days = [];
+  for (let i = N - 1; i >= 0; i--) {
     const dt = new Date(); dt.setDate(dt.getDate() - i);
     const rec = db.days[dayKey(dt)];
     days.push({ dt, steps: rec ? rec.steps : 0, isToday: i === 0 });
   }
-  const max = Math.max(goal * 1.1, ...days.map(x => x.steps));
-  const LBL = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+  const DL = ['D', 'L', 'M', 'X', 'J', 'V', 'S'], ML = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  let cols = []; // {v: pasos (por día), lbl, today}
+  if (N <= 30) {
+    cols = days.map((x, i) => ({ v: x.steps, lbl: N === 7 ? DL[x.dt.getDay()] : (i % 5 === 0 || x.isToday ? String(x.dt.getDate()) : ''), today: x.isToday }));
+  } else if (N <= 90) { // semanas
+    for (let k = 0; k < days.length; k += 7) {
+      const ch = days.slice(k, k + 7), sum = ch.reduce((a, x) => a + x.steps, 0);
+      cols.push({ v: sum / ch.length, lbl: (k / 7) % 3 === 0 ? ch[0].dt.getDate() + '/' + (ch[0].dt.getMonth() + 1) : '', today: ch.some(x => x.isToday) });
+    }
+  } else { // meses
+    const map = new Map();
+    days.forEach(x => { const k = x.dt.getFullYear() * 12 + x.dt.getMonth(); const m = map.get(k) || { sum: 0, n: 0, mo: x.dt.getMonth(), today: false }; m.sum += x.steps; m.n++; m.today = m.today || x.isToday; map.set(k, m); });
+    map.forEach(m => cols.push({ v: m.sum / m.n, lbl: ML[m.mo], today: m.today }));
+  }
+  const max = Math.max(goal * 1.1, ...cols.map(x => x.v), 1);
   const usable = 140 - 32; // alto del gráfico menos etiquetas
+  const showVal = cols.length <= 13;
+  const fmtK = v => v ? (v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + 'k' : Math.round(v)) : '';
+  $('chart').style.gap = cols.length > 13 ? '2px' : '8px';
   $('chart').innerHTML =
     `<div class="goal-line" style="bottom:${18 + usable * goal / max}px"></div>` +
-    days.map(x => `
+    cols.map(x => `
       <div class="bar-col">
-        <div class="bar-val">${x.steps ? (x.steps >= 1000 ? (x.steps / 1000).toFixed(1).replace('.', ',') + 'k' : x.steps) : ''}</div>
-        <div class="bar ${x.steps >= goal ? 'met' : ''} ${x.isToday ? 'today' : ''}" style="height:${usable * x.steps / max}px"></div>
-        <div class="bar-lbl">${LBL[x.dt.getDay()]}</div>
+        <div class="bar-val">${showVal ? fmtK(x.v) : ''}</div>
+        <div class="bar ${x.v >= goal ? 'met' : ''} ${x.today ? 'today' : ''}" style="height:${usable * x.v / max}px"></div>
+        <div class="bar-lbl" style="${cols.length > 13 ? 'font-size:.6rem;white-space:nowrap' : ''}">${x.lbl}</div>
       </div>`).join('');
   const total = days.reduce((a, x) => a + x.steps, 0);
   $('weekTotal').textContent = fmt(total);
-  $('weekAvg').textContent = fmt(total / 7);
+  $('weekAvg').textContent = fmt(total / N);
   $('weekMet').textContent = days.filter(x => x.steps >= goal).length;
+  $('weekN').textContent = N;
 }
 
 // Gráfico de la señal en vivo (solo con Ajustes abierto)
@@ -6181,6 +6206,7 @@ function homeOrderInit() {
   focusRender(); setInterval(() => { focusRender(); if (!REMOTE) focusTick(); }, 1000);
   // mesa elevadora y aviso de fin de jornada
   deskBind(); walkSchedBind();
+  $('statRange').addEventListener('change', () => { statRange = Number($('statRange').value) || 7; renderChart(); });
   $('homeEye').addEventListener('click', e => { if (vAlerting && !vBreakEnd) { e.stopImmediatePropagation(); $('vStartBreak').click(); } }, true); // con el aviso puesto, tocar el ojo empieza la pausa
   $('hvSnooze').addEventListener('click', () => $('vSnooze').click());
   $('confirmNo').addEventListener('click', () => { confirmYesFn = null; $('confirmModal').classList.add('hidden'); });
