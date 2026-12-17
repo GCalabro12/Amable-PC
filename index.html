@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.31</title>
+<title>Amable PC v3.32</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -567,6 +567,7 @@
   .home-btn.pasos:hover { border-color: rgba(74,222,128,0.45); }
   .desk-by { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid #334155; border-radius: 14px; }
   .desk-by-title { font-weight: 700; margin-bottom: 6px; color: #e2e8f0; }
+  #deskStillSecRow, .walk-col .desk-mins { margin-top: 7px; } /* un poco de aire (1-2 mm) entre la casilla y el cuadro de minutos/segundos */
   .walk-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
   .walk-cols .desk-mins #deskStandCol { flex: 1 1 100%; }
   .desk-by.off-min #deskStandCol, .desk-by.off-steps .rsteps { opacity: 0.4; }
@@ -1914,7 +1915,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.31';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.32';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
