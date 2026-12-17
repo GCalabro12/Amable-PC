@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.97</title>
+<title>Amable PC v3.98</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -514,8 +514,8 @@
   html.claro #phoneMirror { filter: invert(1) hue-rotate(180deg); } /* el panel se ve oscuro como en la ventana flotante, también con el tema claro */
   #phoneMirror .scr-eye-lbl { color: #14532d; font-weight: 700; }
   #phoneMirror .scr-btn.ghost { color: #14532d; border-color: #14532d; }
-  #phoneMirror .scr-pasos .scr-side.left { top: 66px !important; } /* campana: a la altura de la cifra de pasos, fuera de la barra */
-  #phoneMirror .scr-pasos .scr-side.right { top: 68px !important; } /* altavoz y pantalla: misma altura, fuera de la barra */
+  #phoneMirror .scr-pasos .scr-side.left { top: 84px !important; } /* campana: a la altura de la cifra de pasos, fuera de la barra */
+  #phoneMirror .scr-pasos .scr-side.right { top: 86px !important; } /* altavoz y pantalla: misma altura, fuera de la barra */
   #phoneMirror #sDeskCnt { pointer-events: none; }
   #phoneMirror .scr-desk { display: flex; gap: 6px; width: 100%; }
   #phoneMirror .scr-desk .desk-btn { flex: 1; max-width: none; padding: 4px 6px; }
@@ -1875,7 +1875,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.97';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.98';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
