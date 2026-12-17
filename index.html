@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.13</title>
+<title>Amable PC v3.14</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1409,7 +1409,7 @@
     </details>
   </div>
 
-  <div class="card">
+  <div class="card" id="walkAlertCard">
     <details>
     <summary>🚶 Avisos de caminar</summary>
     <div class="vsec" id="restSec">
@@ -1884,7 +1884,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.13';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.14';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4953,6 +4953,7 @@ function deskRender() {
   $('deskMusicLbl').classList.toggle('hidden', D.has !== true);
   $('walkCard').classList.toggle('hidden', D.has !== false);
   $('restSec').classList.toggle('hidden', deskHaceDescanso());
+  $('walkAlertCard').classList.toggle('hidden', deskHaceDescanso()); // sin el descanso se queda vacía: fuera
   if (D.has === true) {
     const left = D.next ? Math.max(0, Math.ceil((D.next - Date.now()) / 60000)) : D[D.mode];
     const si = deskStandInfo(Math.round(today().steps)), stepsLeft = si.left;
