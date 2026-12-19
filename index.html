@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.43</title>
+<title>Amable PC v3.44</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -689,6 +689,7 @@
   .mn-ver { margin: 16px 4px 4px; text-align: center; font-size: 15px; font-weight: 700; line-height: 1.6; color: #94A3B8; font-variant-numeric: tabular-nums; }
   .mn-ver b { color: #F8FAFC; }
   .mn-ver .nuevo { color: #FACC15; }
+  .mn-ver .mn-upd { background: none; border: 0; padding: 0; color: #38BDF8; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
   .mn-ver .mn-apk { margin-top: 8px; width: 100%; padding: 12px; font-size: 18px; font-weight: 800; border: 0; border-radius: 12px; background: #FACC15; color: #1E293B; }
   /* Menú un 20 % más grande: letras e iconos de la izquierda (los iconos miden 1.15em, crecen con la letra) */
   #profileModal .mn-title { font-size: 25px; }
@@ -1942,7 +1943,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.43';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.44';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4292,10 +4293,12 @@ function helpLinks() {
         if (NATIVE) {
           const a = AndroidPasos.version();
           const hayNueva = /^\d+(\.\d+)*$/.test(a) && verMenor(a, APK_ULTIMA);
-          h += ` · APK <b>${a}</b>` + (hayNueva ? `<br><span class="nuevo">Hay una APK nueva (${APK_ULTIMA})</span><br><button type="button" class="mn-apk" id="mnApkBtn">⬇️ Descargar la APK nueva</button>` : ' · al día');
+          h += ` · APK <b>${a}</b>` + (hayNueva ? `<br><span class="nuevo">Hay una APK nueva (${APK_ULTIMA})</span><br><button type="button" class="mn-apk" id="mnApkBtn">⬇️ Descargar la APK nueva</button>` : ' · <button type="button" class="mn-upd" id="mnUpd">actualizar</button>');
         } else h += '<br>(en el navegador no hay APK)';
       } catch (e) {}
       mv.innerHTML = h;
+      const ub = $('mnUpd');
+      if (ub) ub.onclick = () => actualizarWeb();
       const ab = $('mnApkBtn');
       if (ab) ab.onclick = () => appConfirm('⬇️ Descargar la APK nueva', 'Se abrirá el navegador del móvil y bajará Amable PC ' + APK_ULTIMA + '. Cuando acabe, toca el aviso de descarga (o abre «Descargas») y pulsa Instalar. No perderás tus datos.', 'Descargar', () => { menuCerrar(); window.location.href = APK_URL; });
     }
@@ -4303,6 +4306,12 @@ function helpLinks() {
   mail.href = 'mailto:info@practicaintegral.club?subject=' + encodeURIComponent('Amable PC · Ayuda')
     + '&body=' + encodeURIComponent('Hola, os escribo por Amable PC. Me pasa esto: \n\n\n--\nVersión: ' + ver);
   wa.href = 'https://wa.me/34658825799?text=' + encodeURIComponent('Hola, os escribo por Amable PC (' + ver + '). Me pasa esto: ');
+}
+// «actualizar»: borra la caché de la web y vuelve a cargarla desde internet (la APK carga la misma web)
+async function actualizarWeb() {
+  try { if ('caches' in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } } catch (e) {}
+  const u = new URL(location.href); u.searchParams.set('nc', Date.now());
+  location.replace(u.href);
 }
 // Recomendar la app: menú de compartir de Android (APK nueva), compartir del navegador o WhatsApp
 const shareApp = () => shareText('Te recomiendo Amable PC, una app que me está gustando mucho para cuidar tu cuerpo, tu mente y tu tiempo mientras trabajas con el ordenador. Pruébala aquí: https://gcalabro12.github.io/Amable-PC/');
