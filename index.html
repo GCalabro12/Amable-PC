@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.44</title>
+<title>Amable PC v3.45</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1943,7 +1943,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.44';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.45';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -4802,6 +4802,13 @@ function vistaNextIsMove() {
   return at - V.lastMove >= (V.moveEvery - 1) * 60000;
 }
 let vAlertMove = false;
+// La app «apagada» (cerrada, en segundo plano o con la pantalla bloqueada) no suena con la visión panorámica.
+// Con el PC conectado no cuenta: los avisos siguen sonando en el ordenador.
+const appApagada = () => !SCREEN && document.hidden && !pcLinked();
+if (!SCREEN) {
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(vAlertSpeak); stopRelax(); } });
+  window.addEventListener('pagehide', () => { clearTimeout(vAlertSpeak); stopRelax(); });
+}
 function vistaAlert() {
   vAlerting = true;
   const V0 = db.vista;
@@ -4817,8 +4824,10 @@ function vistaAlert() {
   $('vAlert').classList.remove('hidden');
   const pre = vAlertPrefix; vAlertPrefix = '';
   if (!again) {
-    try { chime(); } catch (e) {}
-    vAlertSpeak = setTimeout(() => speak(pre + (move ? 'Pausa de movimiento.' : 'Visión panorámica.'), null, true), 1000);
+    if (!appApagada()) {
+      try { chime(); } catch (e) {}
+      vAlertSpeak = setTimeout(() => { if (!appApagada()) speak(pre + (move ? 'Pausa de movimiento.' : 'Visión panorámica.'), null, true); }, 1000);
+    }
   }
   // los recordatorios (cada «remind» minutos, máximo 5) los lleva vistaTick, el mismo reloj de la cuenta atrás: vistaRemindTick
   try { vistaNotify(); } catch (e) {}
@@ -4845,10 +4854,10 @@ function vistaRemindTick(now) {
   save();
   $('vAlert').classList.remove('hidden'); // si se había ido al Inicio, el aviso vuelve a salir
   // con el PC conectado, el recordatorio lo dice el PC con su propia cuenta atrás (scrRemTick): aquí no se repite
-  if (!pcLinked()) {
+  if (!pcLinked() && !appApagada()) {
     try { chime(); } catch (e) {}
     clearTimeout(vAlertSpeak);
-    vAlertSpeak = setTimeout(() => speak(vAlertMove ? 'Recuerda hacer la pausa de movimiento.' : 'Recuerda hacer la visión panorámica.', null, true), 1000);
+    vAlertSpeak = setTimeout(() => { if (!appApagada()) speak(vAlertMove ? 'Recuerda hacer la pausa de movimiento.' : 'Recuerda hacer la visión panorámica.', null, true); }, 1000);
   }
   try { vistaNotify(true); } catch (e) {}
 }
