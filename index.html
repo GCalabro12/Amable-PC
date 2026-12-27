@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.45</title>
+<title>Amable PC v3.46</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1943,7 +1943,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.45';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.46';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -2318,7 +2318,7 @@ function nativeStatus() {
 }
 // Aviso de app Android nueva (como en Amable Fit): al abrir la app, si la instalada es más vieja que la última publicada, ofrece descargarla.
 // Súbelo cada vez que se publique un APK con cambios nativos (junto con el archivo VERSION del repo del APK).
-const APK_ULTIMA = '3.67';
+const APK_ULTIMA = '3.68';
 const verMenor = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const p = x[i] || 0, q = y[i] || 0; if (p !== q) return p < q; } return false; };
 function apkAviso() {
   let v = '';
@@ -2429,6 +2429,7 @@ let sayId = 0, forceLocal = false;
 const sayPend = {};
 const sendAck = (id, err) => { try { if (scrLink && scrLink.open) scrLink.send({ t: 'said', id, err: err || '' }); } catch (e) {} };
 function speakFallback(q) { // habla el móvil (el PC no ha confirmado que sonara)
+  if (/visión panorámica|pausa de movimiento/i.test(q.text) && appOculta()) return; // con la app apagada, el móvil no avisa de la vista
   const b = speakBypass; forceLocal = true; speakBypass = b || q.bypass;
   try { speak(q.text, null, q.pause); } finally { forceLocal = false; speakBypass = b; }
 }
@@ -4804,7 +4805,12 @@ function vistaNextIsMove() {
 let vAlertMove = false;
 // La app «apagada» (cerrada, en segundo plano o con la pantalla bloqueada) no suena con la visión panorámica.
 // Con el PC conectado no cuenta: los avisos siguen sonando en el ordenador.
-const appApagada = () => !SCREEN && document.hidden && !pcLinked();
+// Desde la APK 3.68 lo dice Android (visible()); en el navegador y en APK anteriores, la propia página.
+function appOculta() {
+  if (NATIVE) { try { return !AndroidPasos.visible(); } catch (e) {} }
+  return document.hidden;
+}
+const appApagada = () => !SCREEN && appOculta() && !pcLinked();
 if (!SCREEN) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(vAlertSpeak); stopRelax(); } });
   window.addEventListener('pagehide', () => { clearTimeout(vAlertSpeak); stopRelax(); });
