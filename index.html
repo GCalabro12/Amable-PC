@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.46</title>
+<title>Amable PC v3.47</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -1943,7 +1943,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.46';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.47';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -1975,7 +1975,7 @@ function mirrorSet(on) {
   }
 }
 const NATIVE = !SCREEN && !REMOTE && !!window.AndroidPasos; // dentro de la app Android (cuenta con la pantalla apagada)
-const APK_URL = 'https://github.com/GCalabro12/PC-Body-mind-Android/releases/latest/download/PC-Body-mind.apk';
+const APK_URL = 'https://github.com/GCalabro12/Amable-PC-Android/releases/latest/download/PC-Body-mind.apk';
 const CAST_PREFIX = 'pasos-gc-';
 const RING_C = 2 * Math.PI * 104;
 const $ = id => document.getElementById(id) || (window.__pip ? window.__pip.document.getElementById(id) : null);
@@ -5521,7 +5521,7 @@ async function fMicToggle() {
     if (touch) { // móvil sin dictado en la página (p. ej. Brave): no se abre el teclado; se explica y se ofrece la app
       hint.classList.remove('warn'); hint.textContent = 'Escríbelo o pulsa el micrófono y díctalo.';
       infoModal('🎤 Dictar con la voz', 'Este navegador no deja dictar desde la página. Con la app de Amable PC para Android, el micrófono dicta directamente, sin teclado.',
-        '<a class="btn-link" href="https://github.com/GCalabro12/PC-Body-mind-Android/releases/latest/download/PC-Body-mind.apk" target="_blank" rel="noopener">📲 Descargar la app para Android</a><div class="hint">O usa el micrófono de tu teclado.</div>');
+        '<a class="btn-link" href="https://github.com/GCalabro12/Amable-PC-Android/releases/latest/download/PC-Body-mind.apk" target="_blank" rel="noopener">📲 Descargar la app para Android</a><div class="hint">O usa el micrófono de tu teclado.</div>');
       return;
     }
     const input = $('fTask'); input.focus();
