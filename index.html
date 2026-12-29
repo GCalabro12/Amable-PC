@@ -11,7 +11,7 @@
 <script>document.write('<link rel="manifest" href="' + (location.search.indexOf('pantalla') >= 0 ? 'manifest-pantalla.json' : 'manifest.json') + '">');</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Amable PC v3.47</title>
+<title>Amable PC v3.48</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; min-height: 100vh; display: flex; justify-content: center; }
@@ -575,6 +575,7 @@
   .walk-cols .desk-mins #deskStandCol { flex: 1 1 100%; }
   .desk-by.off-min #deskStandCol, .desk-by.off-steps .rsteps { opacity: 0.4; }
   .home-link { width: 100%; margin-top: 18px; background: transparent; border: 1px dashed #38BDF8; color: #38BDF8; border-radius: 18px; padding: 0.85rem; font-size: 0.95rem; font-weight: 700; animation: pcbm-text-in 0.6s var(--ease-out) 0.45s both; }
+  .home-link.arriba { margin: 10px 0 12px; }
   .home-link:hover { background: rgba(56,189,248,0.08); }
   .home-link span { color: #4ADE80; font-weight: 600; }
   .home-link #homePcQ { color: #38BDF8; }
@@ -1172,6 +1173,7 @@
       </div>
     </div>
     <p class="home-hello" id="homeHello"></p>
+    <button class="home-link arriba" id="homeLink" data-go="pc"><span id="homePcQ">🖥️ ¿Quieres ver Amable PC en tu ordenador?</span><span class="hl-ok hidden" id="homePc"></span></button>
     <div id="phoneMirror" class="pip hidden"></div>
     <button class="home-eye hidden" id="homeEye" data-go="vista" type="button" aria-label="Próxima visión panorámica">
       <svg viewBox="0 0 340 220" aria-hidden="true">
@@ -1199,8 +1201,7 @@
       </div>
     </div>
     </div>
-    <div class="focus-row"><button class="quiet-btn" id="quietBtn" aria-pressed="false"></button><button class="steps-snd hidden" id="stepsSnd" aria-label="Sonido de los pasos" title="Sonido de los pasos: tocar para apagarlo">🔊</button></div>
-    <button class="home-link" data-go="pc"><span id="homePcQ">🖥️ ¿Quieres ver Amable PC en tu ordenador?</span><span class="hl-ok hidden" id="homePc"></span></button>
+    <div class="focus-row" id="homeFocusRow"><button class="quiet-btn" id="quietBtn" aria-pressed="false"></button><button class="steps-snd hidden" id="stepsSnd" aria-label="Sonido de los pasos" title="Sonido de los pasos: tocar para apagarlo">🔊</button></div>
     <div class="home-btns">
       <button class="home-btn vista" data-go="vista"><span class="grip" title="Arrastra para cambiar el orden" aria-hidden="true"><svg viewBox="0 0 10 16"><circle cx="2.5" cy="2" r="1.4"/><circle cx="7.5" cy="2" r="1.4"/><circle cx="2.5" cy="6" r="1.4"/><circle cx="7.5" cy="6" r="1.4"/><circle cx="2.5" cy="10" r="1.4"/><circle cx="7.5" cy="10" r="1.4"/><circle cx="2.5" cy="14" r="1.4"/><circle cx="7.5" cy="14" r="1.4"/></svg></span><span class="ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#38BDF8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 34 C15 19 49 19 58 34 C49 49 15 49 6 34Z"/><path d="M20 12 L23 17 M32 8 L32 14 M44 12 L41 17"/></g><circle cx="32" cy="34" r="8.5" fill="#38BDF8"/><circle cx="35" cy="31" r="2.6" fill="#0F172A"/></svg></span><span><h3>Visión panorámica</h3><span class="st" id="homeVista">Regla 20-20-20</span><span class="bar"><span id="homeVistaBar"></span></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button class="home-btn bloques" data-go="bloques"><span class="grip" title="Arrastra para cambiar el orden" aria-hidden="true"><svg viewBox="0 0 10 16"><circle cx="2.5" cy="2" r="1.4"/><circle cx="7.5" cy="2" r="1.4"/><circle cx="2.5" cy="6" r="1.4"/><circle cx="7.5" cy="6" r="1.4"/><circle cx="2.5" cy="10" r="1.4"/><circle cx="7.5" cy="10" r="1.4"/><circle cx="2.5" cy="14" r="1.4"/><circle cx="7.5" cy="14" r="1.4"/></svg></span><span class="ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#FACC15" stroke-width="5.5" stroke-linecap="round"><path d="M36.78 9.50 A23 23 0 0 1 43.50 51.92"/><path d="M36.78 54.50 A23 23 0 0 1 14.91 47.39"/><path d="M10.99 41.35 A23 23 0 0 1 27.22 9.50"/><path d="M32 32 L32 20 M32 32 L40 37"/></g><circle cx="32" cy="32" r="3.2" fill="#FACC15"/></svg></span><span><h3 class="h-row">Bloques de tiempo<span class="blk-left hidden" id="homeBlkLeft" title="Tiempo que falta para terminar el bloque"></span></h3><span class="st" id="homeBloques">De 5:30 a 22:00</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -1943,7 +1944,7 @@
 </div>
 
 <script>
-const VERSION = 'v3.47';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
+const VERSION = 'v3.48';   // v2.80: id de instalación nuevo (manifest) para poder reinstalar en Chrome
 const KEY = 'pasos_app_v1';
 const DEFAULTS = { goal: 8000, height: 170, weight: 70, sens: 5, autoStart: true };
 const MUSIC_DEFAULT = { id: '0XMpdr42Gcs', pos: 1018, vol: 80, auto: true };
@@ -3005,11 +3006,17 @@ function loadPeer() {
 }
 
 let peer = null, conn = null, castOn = false, castRetry = null;
+// El botón del ordenador: encima del ojo si no hay PC conectado; abajo, tras los avisos, cuando ya lo está
+function homeLinkSitio(ok) {
+  const b = $('homeLink'), ref = ok ? $('homeFocusRow') : $('homeHello');
+  if (!b || !ref || ref.nextElementSibling === b) return;
+  b.classList.toggle('arriba', !ok); ref.after(b);
+}
 function castStatus(t, cls = '') {
   $('castStatus').textContent = t; $('castStatus').className = 'status ' + cls;
   const num = db.cast && db.cast.code ? ' (' + db.cast.code + ')' : '';
   $('castMini').textContent = cls === 'ok' ? '✔ conectado' + num : '';
-  if ($('homePc')) { const ok = cls === 'ok'; $('homePc').textContent = ok ? '✔ Conectado a tu ordenador' + num : ''; $('homePc').classList.toggle('hidden', !ok); if ($('homePcQ')) $('homePcQ').classList.toggle('hidden', ok); }
+  if ($('homePc')) { const ok = cls === 'ok'; $('homePc').textContent = ok ? '✔ Conectado a tu ordenador' + num : ''; $('homePc').classList.toggle('hidden', !ok); if ($('homePcQ')) $('homePcQ').classList.toggle('hidden', ok); homeLinkSitio(ok); }
   castBtnSync();
 }
 // identificador de este móvil (para que la pantalla acepte solo uno)
